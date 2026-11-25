@@ -18,6 +18,22 @@
 
 ;;; UTILITY FUNCTIONS
 
+(defn remember-analyzed-exception!
+  "Make `exception` the one that the `cider/inspect-last-exception` op of
+  `session` inspects, or leave it with nothing to inspect if `exception` is nil.
+  The client asks for a cause by its index among the ones it was sent, so this
+  goes with every analysis sent to a client, or the client ends up inspecting
+  the exception analyzed before it."
+  [session exception]
+  (when (instance? clojure.lang.IReference session)
+    (alter-meta! session assoc ::analyzed-exception exception)))
+
+(defn analyzed-exception
+  "The exception `session` was last sent the analysis of, if any."
+  [session]
+  (when (instance? clojure.lang.IMeta session)
+    (::analyzed-exception (meta session))))
+
 (defn base-error-response
   "Takes a CIDER-nREPL message as `msg`, an Exception `ex`, and a
   non-collection vararg of `statuses`.  This will return the standard
@@ -25,6 +41,7 @@
   CIDER's stacktrace viewer. N.B., statuses such as `:done` and
   `:<op-name>-error` are NOT automatically added"
   [msg ex & statuses]
+  (remember-analyzed-exception! (:session msg) ex)
   (response-for
    msg (merge {:ex (str (class ex))
                :err (with-out-str (clojure.stacktrace/print-cause-trace ex))

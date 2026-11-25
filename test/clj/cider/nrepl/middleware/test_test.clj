@@ -4,6 +4,7 @@
    [cider.nrepl.middleware.util.nrepl :as util.nrepl]
    [cider.nrepl.test-session :as session]
    [cider.test-helpers :refer :all]
+   [clojure.string :as str]
    [clojure.test :refer :all]
    [matcher-combinators.clj-test]
    [matcher-combinators.matchers :as matchers]
@@ -93,6 +94,42 @@
                               :var-query {:ns-query {:exactly ["cider.nrepl.middleware.printing-tests"]}}}))
         (finally
           (remove-ns 'cider.nrepl.middleware.printing-tests))))))
+
+(deftest test-stacktrace-test
+  (session/message {:op "eval"
+                    :code "(ns cider.nrepl.middleware.erroring-tests
+                             (:require [clojure.test :refer [deftest is]]))
+                           (deftest errors
+                             (is (throw (ex-info \"Thrown by the test\" {:thrown-by :test}
+                                                 (IllegalStateException. \"Its cause\")))))"})
+  (try
+    (session/message {:op "cider/test-var-query"
+                      :var-query {:ns-query {:exactly ["cider.nrepl.middleware.erroring-tests"]}}})
+    ;; An exception of the REPL's, analyzed after the tests ran.
+    (session/message {:op "eval" :code "(first 1)"})
+    (session/message {:op "cider/analyze-last-stacktrace"})
+    ;; There's a reply for each cause, and their strings come back joined.
+    (is+ {:class #"^clojure\.lang\.ExceptionInfo"
+          :message #"^Thrown by the test"}
+         (session/message {:op "cider/test-stacktrace"
+                           :ns "cider.nrepl.middleware.erroring-tests"
+                           :var "errors"
+                           :index 0}))
+    (testing "the exception of the test is the one to inspect, not the REPL's"
+      (let [inspected #(first (:value (session/message (merge {:op "cider/inspect-last-exception"} %))))]
+        (is (str/includes? (inspected {:index 0}) "clojure.lang.ExceptionInfo"))
+        (is (str/includes? (inspected {:index 0 :ex-data "true"}) ":thrown-by"))
+        (is (str/starts-with? (inspected {:index 1}) "(\"Class: \" (:value \"java.lang.IllegalStateException"))
+        (is (nil? (inspected {:index 2})))))
+    (testing "a position with no error leaves that exception in place"
+      (is+ {:status #{"no-error" "done"}}
+           (session/message {:op "cider/test-stacktrace"
+                             :ns "cider.nrepl.middleware.erroring-tests"
+                             :var "errors"
+                             :index 1}))
+      (is (seq (:value (session/message {:op "cider/inspect-last-exception" :index 0})))))
+    (finally
+      (remove-ns 'cider.nrepl.middleware.erroring-tests))))
 
 (deftest test-ns-hook-test
   ;; #680: a namespace whose assertions run only through `test-ns-hook` (with no

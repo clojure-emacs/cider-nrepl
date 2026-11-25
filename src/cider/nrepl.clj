@@ -826,6 +826,15 @@ those configured directories will be honored. " code-reloading-relink-doc)
    "class" "The class name of the exception cause."
    "message" "The message of the exception cause, if any."
    "phase" "The compilation phase of the cause, for compiler exceptions; otherwise absent."
+   "data" "The printed `ex-data` of the cause, if it has any."
+   "location" "The `:clojure.error/*` keys of the cause's `ex-data` that say where the error is, if it has any `ex-data`."
+   "spec" "The printed parts of the spec failure, in place of `data` and `location`, for a failed spec assertion."
+   "triage" "The explanation of the spec failure behind a compiler exception, on the first cause."
+   "file" "The source file of a compiler exception."
+   "file-url" "The URL of the source file of a compiler exception."
+   "path" "The path of the source file of a compiler exception, relative to the project."
+   "line" "The line of a compiler exception."
+   "column" "The column of a compiler exception."
    "stacktrace" "The analyzed stack frames of the cause, as a list of frame maps."})
 
 (def-wrapper wrap-stacktrace cider.nrepl.middleware.stacktrace/handle-stacktrace
@@ -835,24 +844,24 @@ those configured directories will be honored. " code-reloading-relink-doc)
    :expects #{}
    :handles (merge
              (with-deprecated-aliases
-               {"cider/analyze-last-stacktrace" {:doc "Return messages describing each cause and stack frame of the most recent exception."
+               {"cider/analyze-last-stacktrace" {:doc "Return messages describing each cause and stack frame of the most recent exception, which becomes the one `cider/inspect-last-exception` inspects."
                                                  :optional wrap-print-optional-arguments
                                                  :returns stacktrace-returns}})
              ;; `inspect-last-exception`'s alias body references the unnamespaced op
              ;; names, and the `stacktrace` ops are deprecated in favour of a
              ;; *different* op, so both stay hand-written.
-             {"cider/inspect-last-exception" {:doc "Returns an Inspector response for the last exception that has been processed through `cider/analyze-last-stacktrace` for the current nrepl session.
-Assumes that `cider/analyze-last-stacktrace` has been called first, returning \"no-error\" otherwise."
-                                              :requires {"index" "0 for inspecting the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on."}
+             {"cider/inspect-last-exception" {:doc "Returns an Inspector response for the exception whose causes the current nREPL session was last sent: by `cider/analyze-last-stacktrace`, by `cider/test-stacktrace`, by the debugger, or along with the error of another op.
+Returns \"no-error\" if there is no such exception."
+                                              :requires {"index" "The position of the cause to inspect among the ones that were sent: 0 for the first one, usually the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on."}
                                               :optional {"ex-data" "When equal to \"true\", inspect ex-data of the exception instead of full exception."}
-                                              :returns {"status" "\"done\", or \"no-error\" if `cider/analyze-last-stacktrace` wasn't called beforehand (or the `index` was out of bounds)."
+                                              :returns {"status" "\"done\", or \"no-error\" if no exception was sent beforehand (or the `index` was out of bounds)."
                                                         "value" "A value, as produced by the Inspector middleware."
                                                         "path" "The current position within the inspected structure, as a sequence of path segments."}}
-              "inspect-last-exception" {:doc "Deprecated: use `cider/inspect-last-exception` instead. Returns an Inspector response for the last exception that has been processed through `analyze-last-stacktrace` for the current nrepl session.
-Assumes that `analyze-last-stacktrace` has been called first, returning \"no-error\" otherwise."
+              "inspect-last-exception" {:doc "Deprecated: use `cider/inspect-last-exception` instead. Returns an Inspector response for the exception whose causes the current nREPL session was last sent.
+Returns \"no-error\" if there is no such exception."
                                         :requires {"index" "0 for inspecting the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on."}
                                         :optional {"ex-data" "When equal to \"true\", inspect ex-data of the exception instead of full exception."}
-                                        :returns {"status" "\"done\", or \"no-error\" if `analyze-last-stacktrace` wasn't called beforehand (or the `index` was out of bounds)."
+                                        :returns {"status" "\"done\", or \"no-error\" if no exception was sent beforehand (or the `index` was out of bounds)."
                                                   "value" "A value, as produced by the Inspector middleware."}}
               "cider/stacktrace" {:doc "Deprecated: use `cider/analyze-last-stacktrace` instead. Return messages describing each cause and
 stack frame of the most recent exception."
@@ -905,8 +914,13 @@ stack frame of the most recent exception."
                  :optional test-run-optional-doc
                  :returns test-run-return-doc}
                 "cider/test-stacktrace"
-                {:doc "Return exception cause and stack frame info for an erring test via the `stacktrace` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var."
-                 :optional wrap-print-optional-arguments}
+                {:doc "Return exception cause and stack frame info for an erring test via the `stacktrace` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var. Its exception becomes the one `cider/inspect-last-exception` inspects."
+                 :requires {"ns" "The namespace of the test."
+                            "var" "The name of the test var."
+                            "index" "The index of the erring assertion within the var."}
+                 :optional wrap-print-optional-arguments
+                 :returns (assoc stacktrace-returns
+                                 "status" "\"done\", or \"no-error\" if there is no error at that position")}
                 "cider/retest"
                 {:doc "Rerun all tests that did not pass when last run. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
                  :optional test-run-optional-doc

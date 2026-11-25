@@ -65,6 +65,9 @@
                            :dirs dirs-to-reload
                            :before "clojure.core/seq"}))
 
+    (testing "and its exception is the one to inspect"
+      (is (seq (:value (session/message {:op "cider/inspect-last-exception" :index 0})))))
+
     (is+ {:status #{"done" "invoked-not-resolved" "invoking-before" "ok"}}
          (session/message {:op "cider/refresh"
                            :dirs dirs-to-reload
