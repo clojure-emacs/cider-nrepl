@@ -1115,12 +1115,14 @@ Returns::
 
 === `retest`
 
-Deprecated: use ``cider/retest`` instead. Rerun all tests that did not pass when last run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Deprecated: use ``cider/retest`` instead. Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, all the tests of that namespace run again, whichever of them the failed run was limited to. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running again with the rest of such a namespace.
+* `:include` The metadata keys a test has to carry one of to run again with the rest of such a namespace.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.
@@ -3012,12 +3014,14 @@ Returns::
 
 === `cider/retest`
 
-Rerun all tests that did not pass when last run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, all the tests of that namespace run again, whichever of them the failed run was limited to. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running again with the rest of such a namespace.
+* `:include` The metadata keys a test has to carry one of to run again with the rest of such a namespace.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.

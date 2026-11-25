@@ -75,7 +75,10 @@ Each assertion result map contains:
 
 The middleware caches the last run's results per session, which enables:
 
-* `cider/retest` - re-run only the vars that had failures or errors.
+* `cider/retest` - re-run only the vars that had failures or errors. A
+  namespace whose fixture threw had none of its tests run, so all of them
+  run again, even if the failed run was limited to some of them. The
+  optional `include`/`exclude` metadata filters apply to those.
 * `cider/test-stacktrace` - takes `ns`, `var` and `index` identifying an
   erring assertion from the last run and returns the analyzed exception
   behind it, one message per cause (the same format the stacktrace

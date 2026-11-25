@@ -922,8 +922,10 @@ stack frame of the most recent exception."
                  :returns (assoc stacktrace-returns
                                  "status" "\"done\", or \"no-error\" if there is no error at that position")}
                 "cider/retest"
-                {:doc "Rerun all tests that did not pass when last run. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
-                 :optional test-run-optional-doc
+                {:doc "Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, all the tests of that namespace run again, whichever of them the failed run was limited to. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
+                 :optional (merge test-run-optional-doc
+                                  {"include" "The metadata keys a test has to carry one of to run again with the rest of such a namespace."
+                                   "exclude" "The metadata keys that keep a test from running again with the rest of such a namespace."})
                  :returns test-run-return-doc}})
              ;; `cider/test` is deprecated in favour of a *different* op
              ;; (`cider/test-var-query`), so it keeps its bespoke notice.
