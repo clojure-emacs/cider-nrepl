@@ -5,6 +5,7 @@
   (:require
    [cider.nrepl.middleware.util.reload :as reload-utils]
    [cider.nrepl.middleware.util :refer [respond-to]]
+   [cider.nrepl.middleware.util.error-handling :refer [remember-analyzed-exception!]]
    [clj-reload.core :as reload]
    [clojure.main :refer [repl-caught]]
    [clojure.string :as str]
@@ -50,6 +51,7 @@
                   (throw exception))
                 (respond-to msg {:status :ok}))
               (catch Throwable error
+                (remember-analyzed-exception! session error)
                 (respond-to msg {:status :error
                                  :error  (stacktrace/analyze error)})
                 (binding [*msg* msg

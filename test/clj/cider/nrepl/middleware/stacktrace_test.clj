@@ -58,6 +58,15 @@
         (is (nil? (:value (session/message {:op "cider/inspect-last-exception" :index 2})))
             "Doesn't return a value past the last index")))))
 
+(deftest inspect-exception-of-failed-op-test
+  (testing "the exception sent along with the error of an op is the one to inspect"
+    (session/message {:op "eval" :code "(first 1)"})
+    (session/message {:op "cider/analyze-last-stacktrace"})
+    (let [{:keys [pp-stacktrace]} (session/message {:op "cider/format-edn" :edn "{:a"})
+          {[^String first-value] :value} (session/message {:op "cider/inspect-last-exception" :index 0})]
+      (is (seq pp-stacktrace))
+      (is (.startsWith first-value (str "(\"Class: \" (:value \"" (:class (first pp-stacktrace))))))))
+
 (deftest analyze-last-stacktrace-unbound-test
   (testing "stacktrace op with most recent exception unbound"
     (let [response (session/message {:op "cider/analyze-last-stacktrace"})]

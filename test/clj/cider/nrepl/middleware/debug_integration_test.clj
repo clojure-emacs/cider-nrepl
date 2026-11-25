@@ -33,7 +33,7 @@
       (apply prn args))))
 
 (defn debug-handler []
-  (nrepl.server/default-handler #'cider.nrepl/wrap-debug))
+  (nrepl.server/default-handler #'cider.nrepl/wrap-debug #'cider.nrepl/wrap-stacktrace))
 
 (defonce next-id
   (let [id (atom 0)]
@@ -774,3 +774,35 @@
                 ;; several consecutive quiet reads => nothing more is coming
                 (if (< nils 6) (recur (inc nils)) false)))
             "an enlighten event reaches the debug channel")))))
+
+(deftest inspect-eval-error-test
+  (--> :eval "(ns user.test.debug)")
+  (<-- {:ns "user.test.debug"})
+  (<-- {:status ["done"]})
+
+  ;; An exception of the REPL's, analyzed before the debugger comes up.
+  (--> :eval "(first 1)")
+  (while (not (some #{"done"} (:status (nrepl-recv)))))
+  (nrepl-send {:op "cider/analyze-last-stacktrace"})
+  (<-- {:class "java.lang.IllegalArgumentException"})
+  (<-- {:status ["done"]})
+
+  (--> :eval "(let [x 1] #break (+ x 2) :ok)")
+  (<-- {:debug-value "3"})
+  (nrepl-send {:op "debug-input"
+               :input (pr-str {:response :eval
+                               :code '(throw (ex-info "Thrown in the debugger" {}
+                                                      (IllegalStateException. "Its cause")))})
+               :key (current-key)})
+  (testing "the client is sent the last cause alone"
+    (let [{:keys [causes]} (<-- {:status ["eval-error"]})]
+      (is (= ["java.lang.IllegalStateException"] (map :class causes)))))
+  (<-- {:debug-value "3"})
+  (testing "and that's the one it gets to inspect, not the REPL's"
+    (nrepl-send {:op "cider/inspect-last-exception" :index 0})
+    (let [{:keys [^String value]} (<-- {})]
+      (is (.startsWith value "(\"Class: \" (:value \"java.lang.IllegalStateException")))
+    (<-- {:status ["done"]}))
+  (--> :continue)
+  (<-- {:value ":ok"})
+  (<-- {:status ["done"]}))

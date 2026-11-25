@@ -14,9 +14,12 @@ op:
   eval's value is loaded into the session's inspector and the response's
   `value` contains the rendering (described below) instead of the printed
   value.
-* *exceptions* - `cider/inspect-last-exception` (after
-  `cider/analyze-last-stacktrace`) loads the exception cause at `index`
-  (with `ex-data "true"`, its ex-data) into the inspector.
+* *exceptions* - `cider/inspect-last-exception` loads the exception cause
+  at `index` (with `ex-data "true"`, its ex-data) into the inspector. The
+  causes are the ones the session was sent last, by
+  `cider/analyze-last-stacktrace`, by `cider/test-stacktrace`, by the
+  debugger or along with the error of another op, and `index` is a cause's
+  position among them.
 * *tap* - `cider/tap-inspect` loads a previously tapped value by its `idx`.
 * *logs* - `cider/log-inspect-event` loads a captured log event.
 

@@ -200,14 +200,15 @@
        (respond-to msg (util/transform-value report))))))
 
 (defn handle-stacktrace-op
-  [{:keys [ns var index] :as msg}]
+  [{:keys [ns var index session] :as msg}]
   (run-in-session
    msg
    (fn []
      (let [[ns var] (map misc/as-sym [ns var])]
        (if-let [e (get-in @results [ns var index :error])]
-         (doseq [cause (stacktrace/analyze e)]
-           (respond-to msg cause))
+         (do (err/remember-analyzed-exception! session e)
+             (doseq [cause (stacktrace/analyze e)]
+               (respond-to msg cause)))
          (respond-to msg :status :no-error))))))
 
 (defn handle-test [handler msg & _configuration]

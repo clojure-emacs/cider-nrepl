@@ -3,6 +3,7 @@
   {:added "0.47.0"}
   (:require
    [cider.nrepl.middleware.util :refer [respond-to]]
+   [cider.nrepl.middleware.util.error-handling :refer [remember-analyzed-exception!]]
    [cider.nrepl.middleware.util.nrepl :as util.nrepl]
    [clojure.main :refer [repl-caught]]
    [nrepl.middleware.interruptible-eval :refer [*msg*]]
@@ -13,6 +14,7 @@
    (clojure.lang Namespace Var)))
 
 (defn error-reply [{:keys [error error-ns]} msg]
+  (remember-analyzed-exception! (:session msg) error)
   (respond-to msg (cond-> {:status :error}
                     error (assoc :error (stacktrace/analyze error))
                     error-ns (assoc :error-ns error-ns)))

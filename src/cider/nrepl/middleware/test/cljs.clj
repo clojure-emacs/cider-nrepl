@@ -18,7 +18,7 @@
   (:require
    [cider.nrepl.middleware.util :as util :refer [respond-to]]
    [cider.nrepl.middleware.util.cljs :as cljs]
-   [cider.nrepl.middleware.util.error-handling :refer [base-error-response]]
+   [cider.nrepl.middleware.util.error-handling :refer [base-error-response remember-analyzed-exception!]]
    [clojure.string :as str]
    [nrepl.middleware.caught :as caught]
    [orchard.misc :as misc])
@@ -254,12 +254,16 @@
   (let [[ns var] (map misc/as-sym [(:ns msg) (:var msg)])
         {:keys [message stack]} (get-in @results [ns var (:index msg) :error])]
     (if message
-      (respond-to msg
-                  :class "js/Error"
-                  ;; CIDER renders JVM stack frames; a JS stack is just text, so
-                  ;; surface it as part of the message for now.
-                  :message (cond-> message stack (str "\n" stack))
-                  :status :done)
+      ;; There's no JVM exception to inspect behind a JS error, and the client
+      ;; mustn't get an earlier one in its place.
+      (do
+        (remember-analyzed-exception! (:session msg) nil)
+        (respond-to msg
+                    :class "js/Error"
+                    ;; CIDER renders JVM stack frames; a JS stack is just text, so
+                    ;; surface it as part of the message for now.
+                    :message (cond-> message stack (str "\n" stack))
+                    :status :done))
       (respond-to msg :status #{:no-error :done}))))
 
 (defn handle-test-cljs

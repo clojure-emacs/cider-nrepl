@@ -4,7 +4,8 @@
   (:require
    [cider.nrepl.middleware.inspect :as middleware.inspect]
    [cider.nrepl.middleware.util :refer [respond-to]]
-   [cider.nrepl.middleware.util.error-handling :refer [base-error-response]]
+   [cider.nrepl.middleware.util.error-handling
+    :refer [analyzed-exception base-error-response remember-analyzed-exception!]]
    [cider.nrepl.middleware.util.nrepl :refer [notify-client]]
    [nrepl.transport :as t]
    [orchard.stacktrace :as stacktrace]))
@@ -23,7 +24,7 @@
   (let [last-exception (@session #'*e)]
     ;; We need to remember the analyzed exception separately because we need to
     ;; provide a way to inspect it while *e can change.
-    (alter-meta! session assoc ::analyzed-exception last-exception)
+    (remember-analyzed-exception! session last-exception)
     (send-analysis msg (stacktrace/analyze last-exception))))
 
 (defn- handle-analyze-last-stacktrace-op
@@ -44,7 +45,7 @@
 
 (defn- get-last-exception-cause [{:keys [session index] :as msg}]
   (when index
-    (let [last-exception (::analyzed-exception (meta session))
+    (let [last-exception (analyzed-exception session)
           causes (when last-exception
                    (->> (iterate #(.getCause ^Throwable %) last-exception)
                         (take-while some?)))]

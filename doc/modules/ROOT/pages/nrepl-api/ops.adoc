@@ -10,7 +10,7 @@ This file was _generated_ with `make docs`
 
 === `analyze-last-stacktrace`
 
-Deprecated: use ``cider/analyze-last-stacktrace`` instead. Return messages describing each cause and stack frame of the most recent exception.
+Deprecated: use ``cider/analyze-last-stacktrace`` instead. Return messages describing each cause and stack frame of the most recent exception, which becomes the one ``cider/inspect-last-exception`` inspects.
 
 Required parameters::
 {blank}
@@ -26,10 +26,19 @@ Optional parameters::
 
 Returns::
 * `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
 * `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
 * `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
 * `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
 * `:status` "done", or "no-error" if ``*e`` is nil
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
 
 
 
@@ -502,8 +511,8 @@ Returns::
 
 === `inspect-last-exception`
 
-Deprecated: use ``cider/inspect-last-exception`` instead. Returns an Inspector response for the last exception that has been processed through ``analyze-last-stacktrace`` for the current nrepl session.
-Assumes that ``analyze-last-stacktrace`` has been called first, returning "no-error" otherwise.
+Deprecated: use ``cider/inspect-last-exception`` instead. Returns an Inspector response for the exception whose causes the current nREPL session was last sent.
+Returns "no-error" if there is no such exception.
 
 Required parameters::
 * `:index` 0 for inspecting the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on.
@@ -514,7 +523,7 @@ Optional parameters::
 
 
 Returns::
-* `:status` "done", or "no-error" if ``analyze-last-stacktrace`` wasn't called beforehand (or the ``index`` was out of bounds).
+* `:status` "done", or "no-error" if no exception was sent beforehand (or the ``index`` was out of bounds).
 * `:value` A value, as produced by the Inspector middleware.
 
 
@@ -1224,10 +1233,19 @@ Optional parameters::
 
 Returns::
 * `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
 * `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
 * `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
 * `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
 * `:status` "done", or "no-error" if ``*e`` is nil
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
 
 
 
@@ -1299,10 +1317,13 @@ Returns::
 
 === `test-stacktrace`
 
-Deprecated: use ``cider/test-stacktrace`` instead. Return exception cause and stack frame info for an erring test via the ``stacktrace`` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var.
+Deprecated: use ``cider/test-stacktrace`` instead. Return exception cause and stack frame info for an erring test via the ``stacktrace`` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var. Its exception becomes the one ``cider/inspect-last-exception`` inspects.
 
 Required parameters::
-{blank}
+* `:index` The index of the erring assertion within the var.
+* `:ns` The namespace of the test.
+* `:var` The name of the test var.
+
 
 Optional parameters::
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
@@ -1314,7 +1335,21 @@ Optional parameters::
 
 
 Returns::
-{blank}
+* `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
+* `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
+* `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
+* `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
+* `:status` "done", or "no-error" if there is no error at that position
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
+
 
 
 === `test-var-query`
@@ -1422,7 +1457,7 @@ Returns::
 
 === `cider/analyze-last-stacktrace`
 
-Return messages describing each cause and stack frame of the most recent exception.
+Return messages describing each cause and stack frame of the most recent exception, which becomes the one ``cider/inspect-last-exception`` inspects.
 
 Required parameters::
 {blank}
@@ -1438,10 +1473,19 @@ Optional parameters::
 
 Returns::
 * `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
 * `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
 * `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
 * `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
 * `:status` "done", or "no-error" if ``*e`` is nil
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
 
 
 
@@ -1935,11 +1979,11 @@ Returns::
 
 === `cider/inspect-last-exception`
 
-Returns an Inspector response for the last exception that has been processed through ``cider/analyze-last-stacktrace`` for the current nrepl session.
-Assumes that ``cider/analyze-last-stacktrace`` has been called first, returning "no-error" otherwise.
+Returns an Inspector response for the exception whose causes the current nREPL session was last sent: by ``cider/analyze-last-stacktrace``, by ``cider/test-stacktrace``, by the debugger, or along with the error of another op.
+Returns "no-error" if there is no such exception.
 
 Required parameters::
-* `:index` 0 for inspecting the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on.
+* `:index` The position of the cause to inspect among the ones that were sent: 0 for the first one, usually the top-level exception, 1 for its ex-cause, 2 for its ex-cause's ex-cause, and so on.
 
 
 Optional parameters::
@@ -1948,7 +1992,7 @@ Optional parameters::
 
 Returns::
 * `:path` The current position within the inspected structure, as a sequence of path segments.
-* `:status` "done", or "no-error" if ``cider/analyze-last-stacktrace`` wasn't called beforehand (or the ``index`` was out of bounds).
+* `:status` "done", or "no-error" if no exception was sent beforehand (or the ``index`` was out of bounds).
 * `:value` A value, as produced by the Inspector middleware.
 
 
@@ -3086,10 +3130,19 @@ Optional parameters::
 
 Returns::
 * `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
 * `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
 * `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
 * `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
 * `:status` "done", or "no-error" if ``*e`` is nil
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
 
 
 
@@ -3209,10 +3262,13 @@ Returns::
 
 === `cider/test-stacktrace`
 
-Return exception cause and stack frame info for an erring test via the ``stacktrace`` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var.
+Return exception cause and stack frame info for an erring test via the ``stacktrace`` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var. Its exception becomes the one ``cider/inspect-last-exception`` inspects.
 
 Required parameters::
-{blank}
+* `:index` The index of the erring assertion within the var.
+* `:ns` The namespace of the test.
+* `:var` The name of the test var.
+
 
 Optional parameters::
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
@@ -3224,7 +3280,21 @@ Optional parameters::
 
 
 Returns::
-{blank}
+* `:class` The class name of the exception cause.
+* `:column` The column of a compiler exception.
+* `:data` The printed ``ex-data`` of the cause, if it has any.
+* `:file` The source file of a compiler exception.
+* `:file-url` The URL of the source file of a compiler exception.
+* `:line` The line of a compiler exception.
+* `:location` The ``:clojure.error/*`` keys of the cause's ``ex-data`` that say where the error is, if it has any ``ex-data``.
+* `:message` The message of the exception cause, if any.
+* `:path` The path of the source file of a compiler exception, relative to the project.
+* `:phase` The compilation phase of the cause, for compiler exceptions; otherwise absent.
+* `:spec` The printed parts of the spec failure, in place of ``data`` and ``location``, for a failed spec assertion.
+* `:stacktrace` The analyzed stack frames of the cause, as a list of frame maps.
+* `:status` "done", or "no-error" if there is no error at that position
+* `:triage` The explanation of the spec failure behind a compiler exception, on the first cause.
+
 
 
 === `cider/test-var-query`

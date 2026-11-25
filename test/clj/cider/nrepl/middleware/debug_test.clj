@@ -4,6 +4,7 @@
    [cider.nrepl.middleware.util.nrepl]
    [cider.nrepl.middleware.debug  :as d]
    [cider.nrepl.middleware.enlighten :as e]
+   [cider.nrepl.middleware.util.error-handling :as err]
    [cider.test-helpers :refer :all]
    [clojure.test :refer :all]
    [clojure.walk :as walk]
@@ -151,6 +152,19 @@
       (with-redefs [t/send (fn [_ response] (reset! resp response))]
         (#'d/initialize {:hi true}))
       (is (:status @resp)))))
+
+(deftest debug-stacktrace-test
+  (let [session (atom {})
+        analyzed #(err/analyzed-exception session)
+        exception (ex-info "Thrown in the debugged code" {})]
+    (with-redefs [d/debugger-message (atom {:session session})
+                  d/debugger-send (fn [& _] nil)]
+      (testing "an exception is the one the client gets to inspect"
+        (#'d/debug-stacktrace exception)
+        (is (identical? exception (analyzed))))
+      (testing "there's nothing to inspect in the stack of a plain value"
+        (#'d/debug-stacktrace 42)
+        (is (nil? (analyzed)))))))
 
 (deftest locals-for-message-test
   (let [x 1

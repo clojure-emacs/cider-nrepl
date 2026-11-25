@@ -5,6 +5,7 @@
    [cider.nrepl.middleware.inspect :refer [swap-inspector!]]
    [cider.nrepl.middleware.util :as util :refer [respond-to]]
    [cider.nrepl.middleware.util.cljs :as cljs]
+   [cider.nrepl.middleware.util.error-handling :refer [remember-analyzed-exception!]]
    [cider.nrepl.middleware.util.eval]
    [cider.nrepl.middleware.util.instrument :as ins]
    [cider.nrepl.middleware.util.nrepl :refer [notify-client]]
@@ -222,6 +223,11 @@ this map (identified by a key), and will `dissoc` it afterwards."}
                 (catch Exception e#
                   (let [root-ex# (#'clojure.main/root-cause e#)]
                     (when-not (instance? ThreadDeath root-ex#)
+                      ;; The client is sent the last cause alone, so that's the
+                      ;; one it gets to inspect.
+                      (remember-analyzed-exception!
+                       (:session @debugger-message)
+                       (last (take-while some? (iterate #(.getCause ^Throwable %) e#))))
                       (debugger-send
                        {:status :eval-error
                         :causes [(let [causes# (stacktrace/analyze e#)]
@@ -293,6 +299,10 @@ this map (identified by a key), and will `dissoc` it afterwards."}
   "Send the stacktrace of `value` if it is an exception.
   Otherwise, create a dummy exception to view the call stack at the current location."
   [value]
+  ;; The client can ask to inspect what it's shown. There's nothing to inspect
+  ;; in the dummy exception, and it mustn't get an earlier one in its place.
+  (remember-analyzed-exception! (:session @debugger-message)
+                                (when (instance? Throwable value) value))
   (debugger-send
    {:status :stack
     :causes (if (instance? Throwable value)
