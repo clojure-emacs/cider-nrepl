@@ -70,8 +70,30 @@
         (complete/documentation sym ns {:sources cljs-sources}))
       (complete/documentation sym ns {:sources clj-sources}))))
 
+(defn- bencodable
+  "Return `candidate` with every value in a shape bencode can write. It has no
+  booleans and refuses them, and the extra metadata a client asks for can hold
+  any: compliment sends the `private` and `deprecated` flags as booleans, and
+  the ClojureScript source passes on whatever the var's metadata has under the
+  requested keys.
+
+  A flag that is set goes out as the string \"true\" and one that isn't is left
+  out, so a client only has to look for the key. `private` and `deprecated` are
+  flags whatever their value, as `:deprecated` is often the version that
+  deprecated the var. Other values bencode can't write go out as strings."
+  [candidate]
+  (reduce-kv (fn [m k v]
+               (cond
+                 (#{:private :deprecated} k) (if v (assoc m k "true") m)
+                 (true? v) (assoc m k "true")
+                 (or (false? v) (nil? v)) m
+                 (or (string? v) (integer? v) (keyword? v) (symbol? v) (coll? v)) (assoc m k v)
+                 :else (assoc m k (str v))))
+             {}
+             candidate))
+
 (defn complete-reply [msg]
-  {:completions (complete msg)})
+  {:completions (map bencodable (complete msg))})
 
 (defn doc-reply
   [msg]
