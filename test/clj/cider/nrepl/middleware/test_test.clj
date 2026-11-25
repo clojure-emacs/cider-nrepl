@@ -217,6 +217,77 @@
              (session/message {:op "cider/test"
                                :ns "cider.nrepl.middleware.test-with-throwing-fixtures"}))))))
 
+(deftest retest-after-throwing-fixture-test
+  (session/message {:op "eval"
+                    :code "(ns cider.nrepl.middleware.fixtures)
+                           (def broken? (atom true))
+                           (def calls (atom 0))
+                           (defn with-system [f]
+                             (when @broken? (throw (ex-info \"Thrown by the fixture\" {})))
+                             (f))
+                           (defn with-connection [f]
+                             (when (and @broken? (< 1 (swap! calls inc)))
+                               (throw (ex-info \"Thrown by the fixture\" {})))
+                             (f))
+
+                           ;; The fixture is another namespace's, and a test goes by its name.
+                           (ns cider.nrepl.middleware.once-fixture-tests
+                             (:require [cider.nrepl.middleware.fixtures :as fixtures]
+                                       [clojure.test :refer [deftest is use-fixtures]]))
+                           (use-fixtures :once fixtures/with-system)
+                           (deftest passes (is true))
+                           (deftest with-system (is true))
+                           (deftest ^:integration slow (is true))
+
+                           ;; The fixture lets the first test through.
+                           (ns cider.nrepl.middleware.each-fixture-tests
+                             (:require [cider.nrepl.middleware.fixtures :as fixtures]
+                                       [clojure.test :refer [deftest is use-fixtures]]))
+                           (use-fixtures :each fixtures/with-connection)
+                           (deftest fails (is false))
+                           (deftest fails-as-well (is false))
+
+                           (ns cider.nrepl.middleware.no-fixture-tests
+                             (:require [clojure.test :refer [deftest is]]))
+                           (deftest passes (is true))
+                           (deftest fails (is false))"})
+  (try
+    (is+ {:summary {:error 2, :fail 2, :pass 1, :test 3}
+          :results {:cider.nrepl.middleware.once-fixture-tests {:with-system [{:type "error"}]}
+                    :cider.nrepl.middleware.each-fixture-tests {:with-connection [{:type "error"}]}}}
+         (session/message {:op "cider/test-var-query"
+                           :var-query {:ns-query {:exactly ["cider.nrepl.middleware.once-fixture-tests"
+                                                            "cider.nrepl.middleware.each-fixture-tests"
+                                                            "cider.nrepl.middleware.no-fixture-tests"]}}}))
+    (testing "the errors stay for as long as the fixtures throw"
+      (session/message {:op "eval"
+                        :code "(reset! cider.nrepl.middleware.fixtures/calls 0)"})
+      (is+ {:summary {:error 2, :fail 2, :pass 0}
+            :results {:cider.nrepl.middleware.once-fixture-tests {:with-system [{:type "error"}]}
+                      :cider.nrepl.middleware.each-fixture-tests {:with-connection [{:type "error"}]}}}
+           (session/message {:op "cider/retest"})))
+    (testing "the tests the fixtures kept from running are run again"
+      (session/message {:op "eval"
+                        :code "(reset! cider.nrepl.middleware.fixtures/broken? false)"})
+      (let [{:keys [results] :as response} (session/message {:op "cider/retest"
+                                                             :exclude ["integration"]})]
+        (is+ {:summary {:error 0, :fail 3, :pass 2, :test 5}
+              :results {:cider.nrepl.middleware.once-fixture-tests {:passes [{:type "pass"}]
+                                                                    :with-system [{:type "pass"}]}
+                        :cider.nrepl.middleware.each-fixture-tests {:fails [{:type "fail"}]
+                                                                    :fails-as-well [{:type "fail"}]}
+                        :cider.nrepl.middleware.no-fixture-tests {:fails [{:type "fail"}]}}}
+             response)
+        (testing "minus the ones the selectors leave out"
+          (is (not (contains? (:cider.nrepl.middleware.once-fixture-tests results) :slow))))
+        (testing "while a namespace without such a problem only has its failing tests run"
+          (is (not (contains? (:cider.nrepl.middleware.no-fixture-tests results) :passes))))))
+    (finally
+      (run! remove-ns '[cider.nrepl.middleware.once-fixture-tests
+                        cider.nrepl.middleware.each-fixture-tests
+                        cider.nrepl.middleware.no-fixture-tests
+                        cider.nrepl.middleware.fixtures]))))
+
 (deftest run-test-with-map-as-documentation-message
   (testing "documentation message map is returned as string"
     (is+ {:results

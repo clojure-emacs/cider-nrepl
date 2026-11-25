@@ -12,6 +12,7 @@
    [clojure.walk :as walk]
    [nrepl.middleware.interruptible-eval :as ie]
    [orchard.misc :as misc]
+   [orchard.query :as query]
    [orchard.stacktrace :as stacktrace]
    [orchard.test]))
 
@@ -25,6 +26,7 @@
 ;; detail for errors.
 ;;
 ;; Non-passing tests may be re-run for any namespace using the `retest` op.
+;; After a fixture threw, that's all the tests of its namespace.
 ;; Whenever a var's tests are run, their previous results are overwritten, so
 ;; the session always holds the most recent test result for each var.
 ;;
@@ -182,6 +184,29 @@
                            :include-meta-key include
                            :exclude-meta-key exclude}})))
 
+(defn- outside-any-test?
+  "Whether `problem`, a failing or erring result, comes from outside any one
+  test, like a fixture that threw. The var it's filed under doesn't tell: a
+  fixture goes by its bare name, which can be that of a test, and need not
+  resolve in the namespace it's used in."
+  [{:keys [fault message var]}]
+  (or (= var orchard.test/fallback-var-name)
+      ;; An exception that got out of a test is a fault as well, and its
+      ;; message is all that sets it apart.
+      (and fault (not= message "Uncaught exception, not in assertion"))))
+
+(defn- selected-tests
+  "The names of the tests of namespace `ns` that the `include` and `exclude`
+  selectors of `msg` leave in."
+  [ns {:keys [include exclude]}]
+  (->> {:ns-query {:exactly [(str ns)]}
+        :test? true
+        :include-meta-key include
+        :exclude-meta-key exclude}
+       (util.coerce/var-query)
+       (query/vars)
+       (map (comp :name meta))))
+
 (defn handle-retest-op
   [msg]
   (run-in-session
@@ -189,11 +214,14 @@
    (fn []
      (let [nss (reduce (fn [ret [ns tests]]
                          (let [problems (filter (comp #{:fail :error} :type)
-                                                (mapcat val tests))
-                               vars (distinct (map :var problems))]
-                           (if (seq vars)
-                             (assoc ret ns vars)
-                             ret)))
+                                                (mapcat val tests))]
+                           (cond
+                             (empty? problems) ret
+                             ;; Such a problem kept the namespace's tests from
+                             ;; running, and the results don't say which ones
+                             ;; those were, so all of them run again.
+                             (some outside-any-test? problems) (assoc ret ns (selected-tests ns msg))
+                             :else (assoc ret ns (distinct (map :var problems))))))
                        {} @results)
            report (run-tests msg #(orchard.test/run-namespaces nss %))]
        (reset! results (:results report))
