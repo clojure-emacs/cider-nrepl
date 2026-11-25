@@ -34,7 +34,21 @@
                                      :extra-metadata ["arglists" "doc"]})
           candidate (first (:completions response))]
       (is (= '("[psym & doc+methods]") (:arglists candidate)))
-      (is (string? (:doc candidate))))))
+      (is (string? (:doc candidate)))))
+
+  (testing "boolean metadata"
+    (session/message {:op "eval"
+                      :code "(defn ^{:deprecated \"0.9\" :private false} flagged-by-version [x] x)"})
+    (let [response (session/message {:op "cider/complete"
+                                     :ns "cljs.user"
+                                     :prefix "flagged-by-vers"
+                                     :extra-metadata ["deprecated" "private" "fn-var" "line"]})
+          candidate (first (:completions response))]
+      (is (= #{"done"} (:status response)))
+      (is (= "flagged-by-version" (:candidate candidate)))
+      (is (= "true" (:deprecated candidate)))
+      (is (= "true" (:fn-var candidate)))
+      (is (not (contains? candidate :private))))))
 
 (deftest cljs-complete-with-suitable-test
   (testing "js global completion"

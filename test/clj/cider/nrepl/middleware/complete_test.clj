@@ -40,6 +40,28 @@
                                                 :prefix "assoc"
                                                 :extra-metadata ["arglists" "doc"]})))))
 
+  (testing "deprecated and private flags"
+    (is+ {:candidate "replicate" :deprecated "true"}
+         (first (:completions (session/message {:op "cider/complete"
+                                                :ns "user"
+                                                :prefix "replic"
+                                                :extra-metadata ["deprecated"]}))))
+    (is+ {:candidate "#'clojure.core/spread" :private "true"}
+         (first (:completions (session/message {:op "cider/complete"
+                                                :ns "user"
+                                                :prefix "#'clojure.core/sprea"
+                                                :extra-metadata ["private"]})))))
+
+  (testing "a flag with a value that isn't a boolean"
+    (session/message {:op "eval"
+                      :code "(def ^{:deprecated \"0.9\" :private false} flagged-by-version 1)"})
+    (let [candidate (first (:completions (session/message {:op "cider/complete"
+                                                           :ns "user"
+                                                           :prefix "flagged-by-vers"
+                                                           :extra-metadata ["deprecated" "private"]})))]
+      (is+ {:candidate "flagged-by-version" :deprecated "true"} candidate)
+      (is (not (contains? candidate :private)))))
+
   (testing "default sorting"
     (is+ (mc/prefix [{:candidate "map"}
                      {:candidate "map?"}
@@ -74,6 +96,17 @@
            (first (:completions (session/message {:op "cider/complete"
                                                   :ns "user"
                                                   :prefix "Thread/.int"})))))))
+
+(deftest bencodable-test
+  (testing "flags that are set go out as \"true\", the others are left out"
+    (is (= {:candidate "x" :deprecated "true" :macro "true"}
+           (#'c/bencodable {:candidate "x" :deprecated "0.9" :private false
+                            :macro true :fn-var false :doc nil}))))
+  (testing "the rest of a candidate is left alone, or turned into a string"
+    (is (= {:candidate "x" :type :function :ns "user" :priority 31
+            :arglists '("[x]") :line 3 :tag 'String :added "1.5"}
+           (#'c/bencodable {:candidate "x" :type :function :ns "user" :priority 31
+                            :arglists '("[x]") :line 3 :tag 'String :added 1.5})))))
 
 (deftest complete-doc-test
   (testing "blank"
