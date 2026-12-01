@@ -6,6 +6,7 @@
 
 ## master (unreleased)
 
+- [#1081](https://github.com/clojure-emacs/cider-nrepl/issues/1081): Reply to `cider/get-state`, with the REPL type, the changed namespaces and the `state` and `done` statuses, where it worked the state out but sent nothing and the client waited until it timed out.
 - [#1086](https://github.com/clojure-emacs/cider-nrepl/pull/1086): Fix `cider/complete` failing with a bencode error when asked for the `private` or `deprecated` metadata of a candidate that has the flag set, or for any boolean metadata of a ClojureScript var; a flag that is set goes out as the string `"true"` and one that isn't is left out.
 - [#1083](https://github.com/clojure-emacs/cider-nrepl/pull/1083): Have `cider/inspect-last-exception` inspect the exception whose stacktrace the client was sent last, be it a test's error, the debugger's, or the error of a failed op or reload, where it inspected the last one `cider/analyze-last-stacktrace` analyzed.
 - [#1084](https://github.com/clojure-emacs/cider-nrepl/pull/1084): Run all the tests of a namespace again in `cider/retest` after its fixture threw, minus those its `include` and `exclude` selectors leave out, where it ran nothing and dropped the error.

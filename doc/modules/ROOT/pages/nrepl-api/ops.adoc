@@ -1846,7 +1846,7 @@ Optional parameters::
 Returns::
 * `:changed-namespaces` A map of namespaces to ``{:aliases ,,, :interns ,,,}``
 * `:repl-type` ``:clj`` or ``:cljs``.
-* `:status` done
+* `:status` "state" and "done"
 
 
 
