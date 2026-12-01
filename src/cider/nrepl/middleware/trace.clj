@@ -25,7 +25,10 @@
       (do (trace/untrace-ns* ns)
           {:ns-status "untraced"})
       (do (trace/trace-ns* ns)
-          {:ns-status "traced"}))
+          ;; orchard doesn't trace some namespaces, clojure.core for one.
+          {:ns-status (if (contains? @@#'trace/traced-nses ns)
+                        "traced"
+                        "not-traceable")}))
     {:ns-status "not-found"}))
 
 (defn list-traced
