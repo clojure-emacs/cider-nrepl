@@ -952,7 +952,7 @@ stack frame of the most recent exception."
                 "cider/toggle-trace-ns"
                 {:doc      "Toggle tracing of a given ns."
                  :requires {"ns" "The namespace to trace"}
-                 :returns  {"ns-status" "The result of tracing operation"}}})
+                 :returns  {"ns-status" "The result of tracing operation: `traced`, `untraced`, `not-traceable` for a namespace that's never traced, like `clojure.core`, or `not-found`"}}})
              ;; These ops are new and never had unnamespaced aliases.
              {"cider/list-traced"
               {:doc     "List the vars and namespaces that are currently traced."

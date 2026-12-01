@@ -1400,7 +1400,7 @@ Optional parameters::
 {blank}
 
 Returns::
-* `:ns-status` The result of tracing operation
+* `:ns-status` The result of tracing operation: ``traced``, ``untraced``, ``not-traceable`` for a namespace that's never traced, like ``clojure.core``, or ``not-found``
 
 
 
@@ -3347,7 +3347,7 @@ Optional parameters::
 {blank}
 
 Returns::
-* `:ns-status` The result of tracing operation
+* `:ns-status` The result of tracing operation: ``traced``, ``untraced``, ``not-traceable`` for a namespace that's never traced, like ``clojure.core``, or ``not-found``
 
 
 

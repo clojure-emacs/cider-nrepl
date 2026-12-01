@@ -21,10 +21,10 @@
 
 (deftest toggle-trace-var-test
   (testing "toggling"
-    (is (= {:var-name "#'clojure.core/zipmap" :var-status "traced"}
-           (toggle-trace-var {:ns "clojure.core" :sym "zipmap"})))
-    (is (= {:var-name "#'clojure.core/zipmap" :var-status "untraced"}
-           (toggle-trace-var {:ns "clojure.core" :sym "zipmap"}))))
+    (is (= {:var-name "#'cider.nrepl.middleware.trace-test/traced-sample" :var-status "traced"}
+           (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"})))
+    (is (= {:var-name "#'cider.nrepl.middleware.trace-test/traced-sample" :var-status "untraced"}
+           (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"}))))
 
   (testing "misses"
     (testing "toggle-trace-var-op unresolvable, should return `not-found`"
@@ -41,6 +41,11 @@
            (toggle-trace-ns {:ns "orchard.inspect"})))
     (is (= {:ns-status "untraced"}
            (toggle-trace-ns {:ns "orchard.inspect"}))))
+
+  (testing "a namespace orchard doesn't trace should return `not-traceable`"
+    (is (= {:ns-status "not-traceable"}
+           (toggle-trace-ns {:ns "clojure.core"})))
+    (is (not (contains? (set (:traced-nses (list-traced {}))) "clojure.core"))))
 
   (testing "toggle-trace-ns-op missing ns should return `not-found`"
     (is (= {:ns-status "not-found"}
@@ -93,14 +98,14 @@
   (testing "lists the currently traced vars and namespaces"
     (untrace-all {}) ; start from a clean slate
     (is (= {:traced-vars [] :traced-nses []} (list-traced {})))
-    (toggle-trace-var {:ns "clojure.core" :sym "zipmap"})
-    (is (= ["#'clojure.core/zipmap"] (:traced-vars (list-traced {}))))
+    (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"})
+    (is (= ["#'cider.nrepl.middleware.trace-test/traced-sample"] (:traced-vars (list-traced {}))))
     (untrace-all {})))
 
 (deftest untrace-all-test
   (testing "untraces every var and namespace and reports the count"
     (untrace-all {}) ; start from a clean slate
-    (toggle-trace-var {:ns "clojure.core" :sym "zipmap"})
+    (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"})
     (toggle-trace-ns {:ns "cider.test-ns.first-test-ns"})
     (is (pos? (:untraced-count (untrace-all {}))))
     (is (= {:traced-vars [] :traced-nses []} (list-traced {})))))
