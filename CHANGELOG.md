@@ -6,6 +6,7 @@
 
 ## master (unreleased)
 
+- [#1072](https://github.com/clojure-emacs/cider-nrepl/issues/1072): Show an empty `cider/profile-summary` in the inspector's normal view, where it failed with `cider/profile-summary-error` until a profiled function had been called, as the table view needs a row to take its columns from.
 - [#1086](https://github.com/clojure-emacs/cider-nrepl/pull/1086): Fix `cider/complete` failing with a bencode error when asked for the `private` or `deprecated` metadata of a candidate that has the flag set, or for any boolean metadata of a ClojureScript var; a flag that is set goes out as the string `"true"` and one that isn't is left out.
 - [#1083](https://github.com/clojure-emacs/cider-nrepl/pull/1083): Have `cider/inspect-last-exception` inspect the exception whose stacktrace the client was sent last, be it a test's error, the debugger's, or the error of a failed op or reload, where it inspected the last one `cider/analyze-last-stacktrace` analyzed.
 - [#1084](https://github.com/clojure-emacs/cider-nrepl/pull/1084): Run all the tests of a namespace again in `cider/retest` after its fixture threw, minus those its `include` and `exclude` selectors leave out, where it ran nothing and dropped the error.

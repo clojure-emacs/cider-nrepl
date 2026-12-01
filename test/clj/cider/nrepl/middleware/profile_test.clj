@@ -37,6 +37,20 @@
                                       "--- Contents:" [:newline] [:newline]]))]}
          (session/message {:op "cider/profile-summary"}))))
 
+(deftest empty-profile-summary-test
+  (testing "nothing profiled yet"
+    (is+ {:status #{"done"}
+          :value [(mc/via read-string
+                          (mc/prefix ["Class: " [:value "clojure.lang.PersistentList$EmptyList" 0] [:newline]
+                                      "Count: " "0" [:newline]]))]}
+         (session/message {:op "cider/profile-summary"})))
+  (testing "a var profiled, but not called yet"
+    (session/message {:op  "cider/profile-toggle-var"
+                      :ns  "clojure.core"
+                      :sym "zipmap"})
+    (is+ {:status #{"done"}}
+         (session/message {:op "cider/profile-summary"}))))
+
 (deftest toggle-profile-ns-test
   (testing "toggling profile ns"
     (is+ {:value ["profiled"] :status #{"done"}}

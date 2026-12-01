@@ -28,11 +28,13 @@
 (defn summary-reply
   "Return profiling summary optimized for viewing through CIDER inspector."
   [{:keys [transport] :as msg}]
-  (inspect-mw/inspect-reply*
-   (assoc msg
-          :max-coll-size 1 ;; To narrow :samples column.
-          :view-mode :table)
-   (profile/summary-for-inspector)))
+  (let [summary (profile/summary-for-inspector)]
+    (inspect-mw/inspect-reply*
+     ;; The table view needs a row to take its columns from, so an empty
+     ;; summary is shown in the normal view.
+     (cond-> (assoc msg :max-coll-size 1) ;; To narrow :samples column.
+       (seq summary) (assoc :view-mode :table))
+     summary)))
 
 (defn clear-reply [msg]
   (profile/clear)
