@@ -117,6 +117,12 @@
   the nREPL session."
   (atom {}))
 
+(def ^:private last-run
+  "What the last run was asked to run, which a rerun after a fixture threw
+  stays within: the `:var-query` of a test op as the client sent it, or the
+  `:tests` of a rerun, a map of namespace to the names of its tests."
+  (atom nil))
+
 (def ^:private nrepl-1-3+?
   (util.nrepl/satisfies-version? 1 3))
 
@@ -164,6 +170,7 @@
                          (assoc :test? true)
                          (util.coerce/var-query))
            report (run-tests msg #(orchard.test/run-var-query var-query %))]
+       (reset! last-run {:var-query (:var-query msg)})
        (reset! results (:results report))
        (respond-to msg (util/transform-value report))))))
 
@@ -184,28 +191,35 @@
                            :include-meta-key include
                            :exclude-meta-key exclude}})))
 
-(defn- outside-any-test?
-  "Whether `problem`, a failing or erring result, comes from outside any one
-  test, like a fixture that threw. The var it's filed under doesn't tell: a
-  fixture goes by its bare name, which can be that of a test, and need not
-  resolve in the namespace it's used in."
-  [{:keys [fault message var]}]
-  (or (= var orchard.test/fallback-var-name)
-      ;; An exception that got out of a test is a fault as well, and its
-      ;; message is all that sets it apart.
-      (and fault (not= message "Uncaught exception, not in assertion"))))
-
-(defn- selected-tests
-  "The names of the tests of namespace `ns` that the `include` and `exclude`
-  selectors of `msg` leave in."
-  [ns {:keys [include exclude]}]
-  (->> {:ns-query {:exactly [(str ns)]}
-        :test? true
-        :include-meta-key include
-        :exclude-meta-key exclude}
+(defn- test-names
+  "The names of the tests `var-query` finds, a query as the client sends it."
+  [var-query]
+  (->> (assoc var-query :test? true)
        (util.coerce/var-query)
        (query/vars)
        (map (comp :name meta))))
+
+(defn- in-namespace
+  "Narrow `var-query`, a query as the client sends it, down to namespace `ns`."
+  [var-query ns]
+  (cond-> (assoc var-query :ns-query {:exactly [(str ns)]})
+    (:exactly var-query)
+    (update :exactly (partial filter #(= (str ns) (namespace (symbol %)))))))
+
+(defn- tests-to-rerun
+  "The names of the tests of namespace `ns` to run again after something
+  outside any one test, like a fixture, kept them from running: the ones the
+  last run was to run there, minus those the `include` and `exclude`
+  selectors of `msg` leave out."
+  [ns {:keys [include exclude]}]
+  (let [{:keys [var-query tests]} @last-run
+        selected (test-names {:ns-query {:exactly [(str ns)]}
+                              :include-meta-key include
+                              :exclude-meta-key exclude})]
+    (cond
+      var-query (filter (set (test-names (in-namespace var-query ns))) selected)
+      tests (filter (set (get tests ns)) selected)
+      :else selected)))
 
 (defn handle-retest-op
   [msg]
@@ -217,13 +231,14 @@
                                                 (mapcat val tests))]
                            (cond
                              (empty? problems) ret
-                             ;; Such a problem kept the namespace's tests from
-                             ;; running, and the results don't say which ones
-                             ;; those were, so all of them run again.
-                             (some outside-any-test? problems) (assoc ret ns (selected-tests ns msg))
+                             ;; A fixture that threw kept the tests from
+                             ;; running, so there are no results to tell
+                             ;; which ones those were.
+                             (some :outside-test problems) (assoc ret ns (tests-to-rerun ns msg))
                              :else (assoc ret ns (distinct (map :var problems))))))
                        {} @results)
            report (run-tests msg #(orchard.test/run-namespaces nss %))]
+       (reset! last-run {:tests nss})
        (reset! results (:results report))
        (respond-to msg (util/transform-value report))))))
 

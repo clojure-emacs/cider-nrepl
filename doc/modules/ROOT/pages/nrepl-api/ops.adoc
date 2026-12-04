@@ -1115,7 +1115,7 @@ Returns::
 
 === `retest`
 
-Deprecated: use ``cider/retest`` instead. Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, all the tests of that namespace run again, whichever of them the failed run was limited to. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Deprecated: use ``cider/retest`` instead. Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, the tests of that namespace the failed run was to run are run again. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
@@ -3014,7 +3014,7 @@ Returns::
 
 === `cider/retest`
 
-Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, all the tests of that namespace run again, whichever of them the failed run was limited to. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Rerun all tests that did not pass when last run. Where a fixture threw, or something else outside any one test went wrong, the tests of that namespace the failed run was to run are run again. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
