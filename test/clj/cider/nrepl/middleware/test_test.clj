@@ -288,6 +288,44 @@
                         cider.nrepl.middleware.no-fixture-tests
                         cider.nrepl.middleware.fixtures]))))
 
+(deftest retest-stays-within-the-run-test
+  (session/message {:op "eval"
+                    :code "(ns cider.nrepl.middleware.scoped-fixture-tests
+                             (:require [clojure.test :refer [deftest is use-fixtures]]))
+                           (def broken? (atom true))
+                           (def failing? (atom false))
+                           (use-fixtures :once (fn [f]
+                                                 (when @broken? (throw (ex-info \"Thrown by the fixture\" {})))
+                                                 (f)))
+                           (deftest one (is (not @failing?)))
+                           (deftest two (is (not @failing?)))
+                           (deftest three (is true))"})
+  (let [fix! #(session/message {:op "eval"
+                                :code (format "(reset! cider.nrepl.middleware.scoped-fixture-tests/broken? %s)" (not %))})
+        ran (fn [response]
+              (set (keys (:cider.nrepl.middleware.scoped-fixture-tests (:results response)))))]
+    (try
+      (testing "after a fixture threw in a run of some of a namespace's tests, only those run again"
+        (is+ {:summary {:error 1, :test 0}}
+             (session/message {:op "cider/test"
+                               :ns "cider.nrepl.middleware.scoped-fixture-tests"
+                               :tests ["one" "two"]}))
+        (fix! true)
+        (is (= #{:one :two} (ran (session/message {:op "cider/retest"})))))
+      (testing "and after it threw in a rerun, the tests of that rerun"
+        (session/message {:op "eval"
+                          :code "(reset! cider.nrepl.middleware.scoped-fixture-tests/failing? true)"})
+        (is+ {:summary {:fail 2, :test 3}}
+             (session/message {:op "cider/test"
+                               :ns "cider.nrepl.middleware.scoped-fixture-tests"}))
+        (fix! false)
+        (is+ {:summary {:error 1, :test 0}}
+             (session/message {:op "cider/retest"}))
+        (fix! true)
+        (is (= #{:one :two} (ran (session/message {:op "cider/retest"})))))
+      (finally
+        (remove-ns 'cider.nrepl.middleware.scoped-fixture-tests)))))
+
 (deftest run-test-with-map-as-documentation-message
   (testing "documentation message map is returned as string"
     (is+ {:results
