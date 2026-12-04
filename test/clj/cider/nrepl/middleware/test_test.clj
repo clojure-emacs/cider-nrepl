@@ -203,12 +203,12 @@
   (testing "If a given deftest's fixture throw an exception, those are gracefully handled"
     (let [orig-fn orchard.test/report-fixture-error]
       (with-redefs [orchard.test/report-fixture-error
-                    (fn [ns ^Throwable e]
+                    (fn [ns fixture ^Throwable e]
                       (when-not (= (:data (ex-data e)) 42)
                         ;; Caught wrong exception here, print stacktrace to
                         ;; assist in debugging this.
                         (.printStackTrace e))
-                      (orig-fn ns e))]
+                      (orig-fn ns fixture e))]
         (is+ {:status #{"done"}
               :summary {:error 1, :fail 0, :ns 1, :pass 0, :test 0, :var 0}
               :results {:cider.nrepl.middleware.test-with-throwing-fixtures

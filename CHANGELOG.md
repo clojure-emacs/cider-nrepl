@@ -11,6 +11,7 @@
 - [#1084](https://github.com/clojure-emacs/cider-nrepl/pull/1084): Run all the tests of a namespace again in `cider/retest` after its fixture threw, minus those its `include` and `exclude` selectors leave out, where it ran nothing and dropped the error.
 - [#1080](https://github.com/clojure-emacs/cider-nrepl/pull/1080): Leave the namespaces matching `exclude-regexps` out of `ns-list`, ClojureScript's too, as CIDER asks and `apropos` does, where it only took `filter-regexps`, and take `filter-regexps` in `apropos`, which documented it but ignored it.
 - [#1090](https://github.com/clojure-emacs/cider-nrepl/pull/1090): Answer `not-traceable` in `cider/toggle-trace-ns` for a namespace that's never traced, like `clojure.core`, where it answered `traced`.
+- [#1092](https://github.com/clojure-emacs/cider-nrepl/pull/1092): Bump `orchard` to [0.49.0](https://github.com/clojure-emacs/orchard/blob/v0.49.0/CHANGELOG.md) (tracing refuses the vars of `clojure.core` and `clojure.string`, only functions get profiled, and `fn-deps` and `fn-refs` cover multimethods).
 
 ## 0.64.1 (2026-11-07)
 
