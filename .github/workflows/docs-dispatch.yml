@@ -16,11 +16,13 @@ jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - name: Send docs-updated to clojure-emacs/docs.cider.mx
+      # docs.cider.mx rebuilds on a "release" event, and with no tag in the
+      # payload that is all it does.
+      - name: Send a release event to clojure-emacs/docs.cider.mx
         # Skipped until the DOCS_DISPATCH_TOKEN secret exists.
         if: ${{ env.DISPATCH_TOKEN != '' }}
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
           token: ${{ env.DISPATCH_TOKEN }}
           repository: clojure-emacs/docs.cider.mx
-          event-type: docs-updated
+          event-type: release
