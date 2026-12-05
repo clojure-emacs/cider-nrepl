@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1093](https://github.com/clojure-emacs/cider-nrepl/pull/1093): Have `cider/who-implements` return the methods of a multimethod as `:impls`, with the location of their `defmethod`s.
+
 ## 0.65.0-alpha1 (2026-12-04)
 
 - [#1086](https://github.com/clojure-emacs/cider-nrepl/pull/1086): Fix `cider/complete` failing with a bencode error when asked for the `private` or `deprecated` metadata of a candidate that has the flag set, or for any boolean metadata of a ClojureScript var; a flag that is set goes out as the string `"true"` and one that isn't is left out.

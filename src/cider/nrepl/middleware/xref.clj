@@ -49,6 +49,13 @@
    :line line
    :column column})
 
+(defn- method-data
+  "A method of a multimethod, as `xref/multimethod-impls` returns it, with a
+  `:file-url` when its `defmethod` was found."
+  [{:keys [file] :as method}]
+  (cond-> method
+    file (assoc :file-url (filename-as-url file))))
+
 (defn who-implements-reply [msg]
   (let [v (util/msg->var msg)
         x (when v (deref v))]
@@ -56,7 +63,8 @@
      (cond
        (instance? clojure.lang.MultiFn x)
        {:kind "multimethod"
-        :dispatch-values (xref/multimethod-dispatch-values v)}
+        :dispatch-values (xref/multimethod-dispatch-values v)
+        :impls (mapv method-data (xref/multimethod-impls v))}
 
        (and (map? x) (:on-interface x))
        {:kind "protocol"

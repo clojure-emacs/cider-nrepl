@@ -94,6 +94,29 @@
       (is (= "multimethod" (:kind result)))
       (is (seq (:dispatch-values result))))))
 
+(defmulti test-multi identity)
+(defmethod test-multi :located [_])
+(doseq [k [:generated]]
+  (defmethod test-multi k [_]))
+
+(deftest who-implements-multimethod-locations-test
+  (let [response (session/message {:op "cider/who-implements"
+                                   :ns "cider.nrepl.middleware.xref-test"
+                                   :sym "test-multi"})
+        result (:who-implements response)
+        [generated located] (:impls result)]
+    (testing (pr-str response)
+      (is (= (:status response) #{"done"}))
+      (is (= [":generated" ":located"] (:dispatch-values result)))
+      (testing "a method comes with the location of its defmethod"
+        (is (= ":located" (:dispatch-value located)))
+        (is (str/ends-with? (:file located) "cider/nrepl/middleware/xref_test.clj"))
+        (is (str/starts-with? (:file-url located) "file:"))
+        (is (= (inc (:line (meta #'test-multi))) (:line located)))
+        (is (= 1 (:column located))))
+      (testing "a method whose defmethod wasn't found comes without one"
+        (is (= {:dispatch-value ":generated"} generated))))))
+
 (deftest who-implements-other-test
   (let [response (session/message {:op "cider/who-implements"
                                    :ns "clojure.core"
