@@ -3471,7 +3471,7 @@ Returns::
 
 === `cider/who-implements`
 
-Look up the implementations of a protocol or the dispatch values of a multimethod.
+Look up the implementations of a protocol or the methods of a multimethod.
 
 Required parameters::
 * `:ns` The current namespace
@@ -3483,7 +3483,7 @@ Optional parameters::
 
 Returns::
 * `:status` done
-* `:who-implements` A map with ``:kind`` ("protocol", "multimethod" or "other"); for a protocol an ``:impls`` list of ``:name :file :file-url :line :column`` maps, for a multimethod a ``:dispatch-values`` list.
+* `:who-implements` A map with ``:kind`` ("protocol", "multimethod" or "other"); for a protocol an ``:impls`` list of ``:name :file :file-url :line :column`` maps, for a multimethod a ``:dispatch-values`` list and an ``:impls`` list of ``:dispatch-value :file :file-url :line :column`` maps, without the location of a method whose ``defmethod`` wasn't found.
 
 
 
