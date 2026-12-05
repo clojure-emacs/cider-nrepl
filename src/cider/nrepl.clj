@@ -1041,10 +1041,10 @@ You can also request to compute the info directly by requesting the \"cider/get-
                            "status" "done"}}})
              ;; These ops are new and never had unnamespaced aliases.
              {"cider/who-implements"
-              {:doc "Look up the implementations of a protocol or the dispatch values of a multimethod."
+              {:doc "Look up the implementations of a protocol or the methods of a multimethod."
                :requires {"sym" "The symbol to lookup"
                           "ns" "The current namespace"}
-               :returns {"who-implements" "A map with `:kind` (\"protocol\", \"multimethod\" or \"other\"); for a protocol an `:impls` list of `:name :file :file-url :line :column` maps, for a multimethod a `:dispatch-values` list."
+               :returns {"who-implements" "A map with `:kind` (\"protocol\", \"multimethod\" or \"other\"); for a protocol an `:impls` list of `:name :file :file-url :line :column` maps, for a multimethod a `:dispatch-values` list and an `:impls` list of `:dispatch-value :file :file-url :line :column` maps, without the location of a method whose `defmethod` wasn't found."
                          "status" "done"}}
               "cider/type-protocols"
               {:doc "Look up the protocols a type implements."
