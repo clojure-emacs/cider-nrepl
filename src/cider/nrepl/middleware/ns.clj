@@ -95,12 +95,30 @@
     (ns-vars-with-meta-cljs cljs-env ns var-query)
     (ns-vars-with-meta-clj ns var-query)))
 
-(defn ns-path [{:keys [ns] :as msg}]
+(defn- loaded-from
+  "Returns the URL of the file that the namespace named `ns` was loaded from,
+  going by where its vars were defined.  That finds a namespace that isn't on
+  the classpath, like one loaded with `load-file`."
+  [ns]
+  (when-let [ns (find-ns (symbol ns))]
+    (some (fn [v]
+            (when-let [file (:file (meta v))]
+              (or (io/resource file)
+                  (let [f (io/file file)]
+                    (when (.isFile f)
+                      (.toURL (.toURI f)))))))
+          (vals (ns-interns ns)))))
+
+(defn ns-path
+  "Returns where the source of the namespace is, or nil if that isn't known."
+  [{:keys [ns] :as msg}]
   (if-let [cljs-env (cljs/grab-cljs-env msg)]
     (:file (info/info* {:dialect :cljs
                         :env cljs-env
                         :sym (symbol ns)}))
-    (str (ns/canonical-source ns))))
+    (some-> (or (ns/canonical-source ns)
+                (loaded-from ns))
+            str)))
 
 (defn ns-list-reply [msg]
   {:ns-list (ns-list msg)})
@@ -119,11 +137,13 @@
 (defn- ns-path-reply [msg]
   (let [v (ns-path msg)
         cljs? (cljs/grab-cljs-env msg)]
-    {:path v
-     :url (if cljs?
-            (or (some-> v io/resource str)
-                v)
-            v)}))
+    (if v
+      {:path v
+       :url (if cljs?
+              (or (some-> v io/resource str)
+                  v)
+              v)}
+      {})))
 
 (defn- ns-load-all-reply
   [_msg]

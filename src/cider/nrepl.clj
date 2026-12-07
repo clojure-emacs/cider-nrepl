@@ -662,7 +662,7 @@ if applicable, and re-render the updated value."
                 {:doc "Returns the path to the file containing ns."
                  :requires {"ns" "The namespace to find."}
                  :returns {"status" "done"
-                           "path" "The path to the file containing ns. Please favor `:url` in ClojureScript, but fall back to `:path`."
+                           "path" "The path to the file containing ns. Please favor `:url` in ClojureScript, but fall back to `:path`. Absent, like `:url`, when the file can't be found."
                            "url" "The Java URL indicating the file containing ns. Please favor this attribute over `:path` when possible. If this value is nil, you can fall back to `:path`."}}
                 "cider/ns-load-all"
                 {:doc "Loads all project namespaces."
