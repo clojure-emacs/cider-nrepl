@@ -112,7 +112,31 @@
     (is (.endsWith ^String core-path "clojure/core.clj"))
     (is (.startsWith ^String core-path "jar:"))
     (is (= ns-path ns-url))
-    (is (= core-path core-url))))
+    (is (= core-path core-url)))
+
+  (testing "a namespace that isn't on the classpath is found by the file of its vars"
+    (let [file (java.io.File/createTempFile "ns-path" ".clj")]
+      (try
+        (spit file "(ns cider.nrepl.middleware.ns-test.loaded) (defn f [])")
+        (load-file (str file))
+        (let [{:keys [path url]} (session/message {:op "cider/ns-path"
+                                                   :ns "cider.nrepl.middleware.ns-test.loaded"})]
+          (is (= (str (.toURL (.toURI file))) path))
+          (is (= path url)))
+        (finally
+          (remove-ns 'cider.nrepl.middleware.ns-test.loaded)
+          (.delete file)))))
+
+  (testing "a namespace whose source can't be found has no path"
+    (create-ns 'cider.nrepl.middleware.ns-test.sourceless)
+    (try
+      (doseq [ns ["cider.nrepl.middleware.ns-test.sourceless" "no.such.ns"]]
+        (let [response (session/message {:op "cider/ns-path" :ns ns})]
+          (is (= #{"done"} (:status response)))
+          (is (not (contains? response :path)))
+          (is (not (contains? response :url)))))
+      (finally
+        (remove-ns 'cider.nrepl.middleware.ns-test.sourceless)))))
 
 (deftest ns-load-all-integration-test
   (let [loaded-ns (:loaded-ns (session/message {:op "cider/ns-load-all"}))]

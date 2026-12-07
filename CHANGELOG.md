@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1094](https://github.com/clojure-emacs/cider-nrepl/pull/1094): Have `cider/ns-path` find a namespace that isn't on the classpath by the file of its vars, and leave `:path` and `:url` out when it can't find the file, where it returned empty strings.
+
 ## 0.65.0-alpha3 (2026-12-09)
 
 - [#1097](https://github.com/clojure-emacs/cider-nrepl/pull/1097): Bump `orchard` to [0.50.0](https://github.com/clojure-emacs/orchard/blob/v0.50.0/CHANGELOG.md) (eldoc reports Java fields as variables, and picked tests run without their namespace's `test-ns-hook`), and remove the deprecated `cider.nrepl.middleware.test/current-report`, which orchard no longer has.
