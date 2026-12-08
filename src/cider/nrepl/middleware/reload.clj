@@ -13,30 +13,15 @@
    [nrepl.middleware.print :as print]
    [orchard.stacktrace :as stacktrace]))
 
-(defn- user-reload
-  "Resolve clj-reload.core/<sym> from the user project or return fallback."
-  [sym fallback]
-  (or (some-> (symbol "clj-reload.core" (str sym)) ;; Don't use mrandorsenized version
-              resolve)
-      fallback))
-
-(defn- init
-  "Initialize clj-reload with dirs.
-  Only used for test, but necessary because of mranderson."
-  [dirs]
-  (reload/init {:dirs dirs}))
-
 (defn operation
   [msg]
-  (let [opts   {:log-fn (fn [& args]
-                          (respond-to msg {:progress (str/join " " args)}))
-                :throw false} ;; mimic the tools.namespace behavior so that we can use `reload-utils/after-reply` uniformly
-        reload (user-reload 'reload reload/reload)
-        unload (user-reload 'unload reload/unload)]
+  (let [opts {:log-fn (fn [& args]
+                        (respond-to msg {:progress (str/join " " args)}))
+              :throw false}] ;; mimic the tools.namespace behavior so that we can use `reload-utils/after-reply` uniformly
     (cond
-      (:all msg)   (reload (assoc opts :only :all))
-      (:clear msg) (unload opts)
-      :else        (reload opts))))
+      (:all msg)   (reload/reload (assoc opts :only :all))
+      (:clear msg) (reload/unload opts)
+      :else        (reload/reload opts))))
 
 (defn- reload-reply
   [{:keys [session id] :as msg}]
