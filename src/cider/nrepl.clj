@@ -790,11 +790,11 @@ It looks in the directories on the classpath, or in those clj-reload.core/init w
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-all"
-             {:doc (str "Reloads all files in dependency order. " code-reloading-relink-doc)
+             {:doc (str "Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-clear"
-             {:doc "Clears the state of clj-reload. This can help recover from a failed load or a circular dependency error."
+             {:doc "Unloads the namespaces whose files changed, and those depending on them, without loading them again, which the next reload does."
               :optional code-reloading-before-after-opts
               :returns (dissoc code-reloading-clj-reload-returns "loaded" "error-ns")}}})
 
