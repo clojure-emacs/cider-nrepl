@@ -735,6 +735,17 @@ if applicable, and re-render the updated value."
 (def code-reloading-relink-doc
   "After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.")
 
+(def code-reloading-clj-reload-returns
+  {"progress" "What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load."
+   "unloaded" "List of the namespaces that were unloaded, in the order they were."
+   "loaded" "List of the namespaces that were loaded, in the order they were. Up to the one that failed, when `status` is `:error`."
+   "status" "`:ok` if reloading was successful; otherwise `:error`."
+   "error" "A sequence of all causes of the thrown exception when `status` is `:error`."
+   "error-ns" "The namespace that failed to load when `status` is `:error`."
+   "before" "The name of the before-hook function, echoed when it is invoked."
+   "after" "The name of the after-hook function, echoed when it is invoked."
+   "out" "Output produced on stdout/stderr by the before/after hooks."})
+
 (def-wrapper wrap-refresh cider.nrepl.middleware.refresh/handle-refresh
   {:clojure-only? true
    :doc "Refresh middleware."
@@ -777,18 +788,15 @@ if applicable, and re-render the updated value."
 using the io.github.tonsky/clj-reload library, which cider-nrepl depends on.
 It looks in the directories on the classpath, or in those clj-reload.core/init was called with. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
-              :returns {"progress" "Description of current namespace being unloaded/loaded."
-                        "status" "`:ok` if reloading was successful; otherwise `:error`."
-                        "error" "A sequence of all causes of the thrown exception when `status` is `:error`."}}
+              :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-all"
              {:doc (str "Reloads all files in dependency order. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
-              :returns {"progress" "Description of current namespace being unloaded/loaded."
-                        "status" "`:ok` if reloading was successful; otherwise `:error`."
-                        "error" "A sequence of all causes of the thrown exception when `status` is `:error`."}}
+              :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-clear"
              {:doc "Clears the state of clj-reload. This can help recover from a failed load or a circular dependency error."
-              :returns {"progress" "Description of the clearing operation's progress."}}}})
+              :optional code-reloading-before-after-opts
+              :returns (dissoc code-reloading-clj-reload-returns "loaded" "error-ns")}}})
 
 (def-wrapper wrap-resource cider.nrepl.middleware.resource/handle-resource
   {:doc "Middleware that provides the path to resource."

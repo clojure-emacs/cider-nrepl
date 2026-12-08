@@ -3,15 +3,10 @@
   Alternative to cider.nrepl.middleware.refresh, using clj-reload instead
   of tools.namespace."
   (:require
-   [cider.nrepl.middleware.util.reload :as reload-utils]
    [cider.nrepl.middleware.util :refer [respond-to]]
-   [cider.nrepl.middleware.util.error-handling :refer [remember-analyzed-exception!]]
+   [cider.nrepl.middleware.util.reload :as reload-utils]
    [clj-reload.core :as reload]
-   [clojure.main :refer [repl-caught]]
-   [clojure.string :as str]
-   [nrepl.middleware.interruptible-eval :refer [*msg*]]
-   [nrepl.middleware.print :as print]
-   [orchard.stacktrace :as stacktrace]))
+   [clojure.string :as str]))
 
 (defn operation
   [msg]
@@ -30,18 +25,15 @@
           (fn []
             (try
               (reload-utils/before-reply msg)
-              (let [{:keys [exception]} (operation msg)]
+              (let [{:keys [exception failed] :as result} (operation msg)]
+                ;; What it unloaded and loaded before failing counts as well.
+                (respond-to msg (select-keys result [:unloaded :loaded]))
                 (reload-utils/after-reply exception msg)
-                (when exception
-                  (throw exception))
-                (respond-to msg {:status :ok}))
+                (if exception
+                  (reload-utils/error-reply {:error exception :error-ns failed} msg)
+                  (respond-to msg {:status :ok})))
               (catch Throwable error
-                (remember-analyzed-exception! session error)
-                (respond-to msg {:status :error
-                                 :error  (stacktrace/analyze error)})
-                (binding [*msg* msg
-                          *err* (print/replying-PrintWriter :err msg {})]
-                  (repl-caught error)))))
+                (reload-utils/error-reply {:error error} msg))))
 
           (fn [] (respond-to msg {:status :done})))))
 
