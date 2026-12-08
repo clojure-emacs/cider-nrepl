@@ -3490,9 +3490,8 @@ Returns::
 === `cider.clj-reload/reload`
 
 Reloads all changed files in dependency order,
-using the io.github.tonsky/clj-reload library. It is bundled with cider-nrepl.
-If that dependency is already in present your project and clj-reload.core/init has been invoked beforehand,
-those configured directories will be honored. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+using the io.github.tonsky/clj-reload library, which cider-nrepl depends on.
+It looks in the directories on the classpath, or in those clj-reload.core/init was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -3503,9 +3502,15 @@ Optional parameters::
 
 
 Returns::
+* `:after` The name of the after-hook function, echoed when it is invoked.
+* `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:progress` Description of current namespace being unloaded/loaded.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
+* `:out` Output produced on stdout/stderr by the before/after hooks.
+* `:progress` What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
@@ -3522,9 +3527,15 @@ Optional parameters::
 
 
 Returns::
+* `:after` The name of the after-hook function, echoed when it is invoked.
+* `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:progress` Description of current namespace being unloaded/loaded.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
+* `:out` Output produced on stdout/stderr by the before/after hooks.
+* `:progress` What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
@@ -3536,8 +3547,16 @@ Required parameters::
 {blank}
 
 Optional parameters::
-{blank}
+* `:after` The namespace-qualified name of a zero-arity function to call after reloading.
+* `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+
 
 Returns::
-* `:progress` Description of the clearing operation's progress.
+* `:after` The name of the after-hook function, echoed when it is invoked.
+* `:before` The name of the before-hook function, echoed when it is invoked.
+* `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
+* `:out` Output produced on stdout/stderr by the before/after hooks.
+* `:progress` What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load.
+* `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 

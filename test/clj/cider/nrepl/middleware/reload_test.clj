@@ -3,6 +3,7 @@
    [cider.nrepl.test-session :as session]
    [cider.test-helpers :refer :all]
    [clj-reload.core :as reload]
+   [clojure.java.io :as io]
    [clojure.test :refer :all]
    [matcher-combinators.matchers :as mc]))
 
@@ -27,12 +28,44 @@
             :status #{"done" "ok"}}
            response))))
 
+(def ^:private util-test-namespaces
+  ["cider.nrepl.middleware.util.cljs-test"
+   "cider.nrepl.middleware.util.error-handling-test"
+   "cider.nrepl.middleware.util.instrument-test"
+   "cider.nrepl.middleware.util.meta-test"])
+
 (deftest reload-all-op-test
   (testing "reload-all op works"
     (is+ {:progress (mc/all-of #"Reloading 4 namespaces"
                                #"Reloaded 4 namespaces in \d+ ms")
           :status #{"done" "ok"}}
+         (session/message {:op "cider.clj-reload/reload-all"})))
+
+  (testing "it names the namespaces it unloaded and loaded"
+    (is+ {:unloaded (mc/in-any-order util-test-namespaces)
+          :loaded (mc/in-any-order util-test-namespaces)}
          (session/message {:op "cider.clj-reload/reload-all"}))))
+
+(deftest reload-failure-test
+  (testing "a namespace that doesn't load is named, after the ones that did"
+    (let [dir (.toFile (java.nio.file.Files/createTempDirectory
+                        "cider-nrepl-reload" (make-array java.nio.file.attribute.FileAttribute 0)))
+          file #(io/file dir "cider_nrepl_reload" (str % ".clj"))]
+      (try
+        (io/make-parents (file "fine"))
+        (spit (file "fine") "(ns cider-nrepl-reload.fine)")
+        (spit (file "broken") "(ns cider-nrepl-reload.broken (:require cider-nrepl-reload.fine))\n(throw (ex-info \"doesn't load\" {}))")
+        (reload/init {:dirs [(str dir)]})
+        (is+ {:status #{"done" "error"}
+              :loaded ["cider-nrepl-reload.fine"]
+              :error-ns "cider-nrepl-reload.broken"
+              :error some?
+              :err #"doesn't load"}
+             (session/message {:op "cider.clj-reload/reload-all"}))
+        (finally
+          (remove-ns 'cider-nrepl-reload.fine)
+          (run! io/delete-file (reverse (file-seq dir)))
+          (reload/init {:dirs dirs-to-reload}))))))
 
 (deftest reload-clear-op-test
   (testing "reload-clear op works"

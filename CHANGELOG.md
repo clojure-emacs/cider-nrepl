@@ -7,6 +7,7 @@
 ## master (unreleased)
 
 - [#1093](https://github.com/clojure-emacs/cider-nrepl/pull/1093): Have `cider/who-implements` return the methods of a multimethod as `:impls`, with the location of their `defmethod`s.
+- [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Name the namespaces the `cider.clj-reload` ops unloaded and loaded, as `:unloaded` and `:loaded`, and the one that failed to load, as `:error-ns`, where they only said how many.
 
 ## 0.65.0-alpha1 (2026-12-04)
 
