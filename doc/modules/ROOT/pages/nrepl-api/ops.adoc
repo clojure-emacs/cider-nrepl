@@ -3516,7 +3516,7 @@ Returns::
 
 === `cider.clj-reload/reload-all`
 
-Reloads all files in dependency order. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -3541,7 +3541,7 @@ Returns::
 
 === `cider.clj-reload/reload-clear`
 
-Clears the state of clj-reload. This can help recover from a failed load or a circular dependency error.
+Unloads the namespaces whose files changed, and those depending on them, without loading them again, which the next reload does.
 
 Required parameters::
 {blank}
