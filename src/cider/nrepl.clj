@@ -774,9 +774,8 @@ if applicable, and re-render the updated value."
    :requires #{"clone" #'wrap-print}
    :handles {"cider.clj-reload/reload"
              {:doc (str "Reloads all changed files in dependency order,
-using the io.github.tonsky/clj-reload library. It is bundled with cider-nrepl.
-If that dependency is already in present your project and clj-reload.core/init has been invoked beforehand,
-those configured directories will be honored. " code-reloading-relink-doc)
+using the io.github.tonsky/clj-reload library, which cider-nrepl depends on.
+It looks in the directories on the classpath, or in those clj-reload.core/init was called with. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
               :returns {"progress" "Description of current namespace being unloaded/loaded."
                         "status" "`:ok` if reloading was successful; otherwise `:error`."

@@ -1,8 +1,8 @@
 (ns cider.nrepl.middleware.reload-test
   (:require
-   [cider.nrepl.middleware.reload :as rl]
    [cider.nrepl.test-session :as session]
    [cider.test-helpers :refer :all]
+   [clj-reload.core :as reload]
    [clojure.test :refer :all]
    [matcher-combinators.matchers :as mc]))
 
@@ -14,14 +14,7 @@
   ;; unloaded, which breaks session-fixture, and hence all of the below tests.
   ["test/clj/cider/nrepl/middleware/util"])
 
-;; Calling init from reload ns to work around mrandersonized version
-;; See cider.nrepl.middleware.refresh-test for another test that suffers from this.
-(#'rl/init dirs-to-reload)
-
-(deftest user-reload
-  (testing "returns fallback if clojure.tools.namespace isn't loaded"
-    (with-redefs [resolve (constantly nil)]
-      (is (= :foo (#'rl/user-reload 'reload :foo))))))
+(reload/init {:dirs dirs-to-reload})
 
 (deftest reload-op-test
   (testing "reload op works"
@@ -42,7 +35,7 @@
          (session/message {:op "cider.clj-reload/reload-all"}))))
 
 (deftest reload-clear-op-test
-  (testing "reload-all op works"
+  (testing "reload-clear op works"
     (is+ {:progress "Reloading 0 namespaces..."
           :status #{"done" "ok"}}
          (session/message {:op "cider.clj-reload/reload-clear"}))))
