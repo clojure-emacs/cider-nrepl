@@ -30,8 +30,13 @@
 ;; between the JVM starting and then would never get reloaded, so it's told to
 ;; look back to the start. A project that loaded clj-reload has it looking
 ;; from then already.
+;; The price is that the first reload also reloads what was edited and then
+;; evaluated by hand, which is current. And should a project's own clj-reload
+;; keep its state some other way, it goes without the look back.
 (when-not project-loaded-clj-reload?
-  (look-back-to (.getStartTime (ManagementFactory/getRuntimeMXBean))))
+  (try
+    (look-back-to (.getStartTime (ManagementFactory/getRuntimeMXBean)))
+    (catch Throwable _)))
 
 (defn operation
   [msg]
