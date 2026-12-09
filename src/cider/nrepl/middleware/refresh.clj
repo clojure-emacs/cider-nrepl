@@ -56,6 +56,17 @@
    msg]
   (respond-to msg :reloading reloading))
 
+(defn- reloaded-reply
+  "Says what `reloaded`, the tracker after the reload, unloaded and loaded of
+  what `planned`, the one before it, had to. Everything gets unloaded before
+  anything's loaded, so a failure only leaves namespaces to load, and
+  `unloaded` is all there was to unload."
+  [reloaded planned unloaded msg]
+  (respond-to msg
+              :unloaded unloaded
+              :loaded (vec (remove (set (::track/load reloaded))
+                                   (::track/load planned)))))
+
 (defn- result-reply
   [{error ::reload/error
     error-ns ::reload/error-ns}
@@ -87,14 +98,18 @@
                         (try
                           (reload-utils/before-reply msg)
 
-                          (-> tracker
-                              (dir/scan-dirs (or (seq dirs) (user-refresh-dirs))
-                                             (select-keys msg [:platform :add-all?]))
-                              (remove-disabled)
-                              (doto (reloading-reply msg))
-                              (reload/track-reload)
-                              (doto (result-reply msg))
-                              (doto (after-reply msg)))
+                          (let [planned (-> tracker
+                                            (dir/scan-dirs (or (seq dirs) (user-refresh-dirs))
+                                                           (select-keys msg [:platform :add-all?]))
+                                            (remove-disabled))]
+                            (reloading-reply planned msg)
+                            ;; The tracker has a namespace it never saw loaded
+                            ;; unloaded as well, which unloads nothing.
+                            (let [unloaded (filterv find-ns (::track/unload planned))]
+                              (doto (reload/track-reload planned)
+                                (reloaded-reply planned unloaded msg)
+                                (result-reply msg)
+                                (after-reply msg))))
 
                           (catch Throwable e
                             (reload-utils/error-reply {:error e} msg)

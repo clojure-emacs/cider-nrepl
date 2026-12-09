@@ -1010,7 +1010,8 @@ Returns::
 
 === `refresh`
 
-Deprecated: use ``cider/refresh`` instead. Reloads all changed files in dependency order. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Deprecated: use ``cider/refresh`` instead. Reloads all changed files in dependency order, using tools.namespace.
+It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -1031,16 +1032,18 @@ Returns::
 * `:after` The name of the after-hook function, echoed when it is invoked.
 * `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:error-ns` The namespace that caused reloading to fail when ``status`` is ``:error``.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
 * `:out` Output produced on stdout/stderr by the before/after hooks.
-* `:reloading` List of namespaces that will be reloaded.
+* `:reloading` List of the namespaces that will be loaded, sent before the reload starts.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
 === `refresh-all`
 
-Deprecated: use ``cider/refresh-all`` instead. Reloads all files in dependency order. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Deprecated: use ``cider/refresh-all`` instead. Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -1061,16 +1064,18 @@ Returns::
 * `:after` The name of the after-hook function, echoed when it is invoked.
 * `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:error-ns` The namespace that caused reloading to fail when ``status`` is ``:error``.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
 * `:out` Output produced on stdout/stderr by the before/after hooks.
-* `:reloading` List of namespaces that will be reloaded.
+* `:reloading` List of the namespaces that will be loaded, sent before the reload starts.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
 === `refresh-clear`
 
-Deprecated: use ``cider/refresh-clear`` instead. Clears the state of the refresh middleware. This can help recover from a failed load or a circular dependency error.
+Deprecated: use ``cider/refresh-clear`` instead. Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error.
 
 Required parameters::
 {blank}
@@ -2871,7 +2876,8 @@ Returns::
 
 === `cider/refresh`
 
-Reloads all changed files in dependency order. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Reloads all changed files in dependency order, using tools.namespace.
+It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -2892,16 +2898,18 @@ Returns::
 * `:after` The name of the after-hook function, echoed when it is invoked.
 * `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:error-ns` The namespace that caused reloading to fail when ``status`` is ``:error``.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
 * `:out` Output produced on stdout/stderr by the before/after hooks.
-* `:reloading` List of namespaces that will be reloaded.
+* `:reloading` List of the namespaces that will be loaded, sent before the reload starts.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
 === `cider/refresh-all`
 
-Reloads all files in dependency order. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -2922,16 +2930,18 @@ Returns::
 * `:after` The name of the after-hook function, echoed when it is invoked.
 * `:before` The name of the before-hook function, echoed when it is invoked.
 * `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
-* `:error-ns` The namespace that caused reloading to fail when ``status`` is ``:error``.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
 * `:out` Output produced on stdout/stderr by the before/after hooks.
-* `:reloading` List of namespaces that will be reloaded.
+* `:reloading` List of the namespaces that will be loaded, sent before the reload starts.
 * `:status` ``:ok`` if reloading was successful; otherwise ``:error``.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
 
 
 
 === `cider/refresh-clear`
 
-Clears the state of the refresh middleware. This can help recover from a failed load or a circular dependency error.
+Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error.
 
 Required parameters::
 {blank}
