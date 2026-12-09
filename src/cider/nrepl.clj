@@ -762,13 +762,11 @@ if applicable, and re-render the updated value."
               {"cider/refresh"
                {:doc (str "Reloads all changed files in dependency order, using tools.namespace.
 It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. " code-reloading-relink-doc)
-                :optional (merge {"dirs" "List of directories to scan. If no directories given, defaults to all directories on the classpath."}
-                                 code-reloading-before-after-opts)
+                :optional code-reloading-before-after-opts
                 :returns code-reloading-refresh-returns}
                "cider/refresh-all"
                {:doc (str "Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
-                :optional (merge {"dirs" "List of directories to scan. If no directories given, defaults to all directories on the classpath."}
-                                 code-reloading-before-after-opts)
+                :optional code-reloading-before-after-opts
                 :returns code-reloading-refresh-returns}
                "cider/refresh-clear"
                {:doc "Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error."}})})
