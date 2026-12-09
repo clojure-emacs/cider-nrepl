@@ -91,7 +91,9 @@
     (exec id
           (fn []
             (locking refresh-tracker
-              (when @client-requested-clear?
+              ;; Taken as it's read, so a clear asked for while this
+              ;; refresh runs is there for the next one.
+              (when (compare-and-set! client-requested-clear? true false)
                 (vreset! refresh-tracker (track/tracker)))
               (vswap! refresh-tracker
                       (fn [tracker]
@@ -113,10 +115,7 @@
 
                           (catch Throwable e
                             (reload-utils/error-reply {:error e} msg)
-                            tracker)
-
-                          (finally
-                            (reset! client-requested-clear? false)))))))
+                            tracker))))))
           (fn []
             (respond-to msg :status :done)))))
 

@@ -57,6 +57,22 @@
          (session/message {:op "cider/refresh"
                            :dirs dirs-to-reload}))))
 
+(defn clearing-fn []
+  (reset! r/client-requested-clear? true))
+
+(deftest clear-during-refresh-test
+  (testing "a clear asked for while a refresh runs is kept for the next one"
+    (try
+      (session/message {:op "cider/refresh"
+                        :dirs dirs-to-reload
+                        :before "cider.nrepl.middleware.refresh-test/clearing-fn"})
+      (is (true? @r/client-requested-clear?))
+      (is+ {:reloading not-empty}
+           (session/message {:op "cider/refresh"
+                             :dirs dirs-to-reload}))
+      (finally
+        (reset! r/client-requested-clear? false)))))
+
 (deftest before-fn-test
   (testing "before fn works"
     (is+ {:reloading some?
