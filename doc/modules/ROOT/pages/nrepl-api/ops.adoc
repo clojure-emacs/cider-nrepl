@@ -1019,6 +1019,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -1044,6 +1045,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -1061,7 +1063,7 @@ Returns::
 
 === `refresh-clear`
 
-Deprecated: use ``cider/refresh-clear`` instead. Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error.
+Deprecated: use ``cider/refresh-clear`` instead. Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send ``clear`` with the refresh instead.
 
 Required parameters::
 {blank}
@@ -2871,6 +2873,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -2896,6 +2899,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -2913,7 +2917,7 @@ Returns::
 
 === `cider/refresh-clear`
 
-Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error.
+Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send ``clear`` with the refresh instead.
 
 Required parameters::
 {blank}
@@ -3481,6 +3485,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -3506,6 +3511,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -3523,7 +3529,7 @@ Returns::
 
 === `cider.clj-reload/reload-clear`
 
-Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest.
+Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest. A client that reloads right after sends ``clear`` with the reload instead, as the ``before`` function may be in a namespace this unloads.
 
 Required parameters::
 {blank}

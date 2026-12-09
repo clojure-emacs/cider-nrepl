@@ -730,7 +730,8 @@ if applicable, and re-render the updated value."
 
 (def code-reloading-before-after-opts
   {"before" "The namespace-qualified name of a zero-arity function to call before reloading."
-   "after" "The namespace-qualified name of a zero-arity function to call after reloading."})
+   "after" "The namespace-qualified name of a zero-arity function to call after reloading."
+   "clear" "When set, forgets what's loaded first, so that everything loaded is loaded anew, after the `before` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of."})
 
 (def code-reloading-relink-doc
   "After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.")
@@ -769,7 +770,7 @@ It looks in the directories on the classpath, or in those clojure.tools.namespac
                 :optional code-reloading-before-after-opts
                 :returns code-reloading-refresh-returns}
                "cider/refresh-clear"
-               {:doc "Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error."}})})
+               {:doc "Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send `clear` with the refresh instead."}})})
 
 (def-wrapper wrap-reload cider.nrepl.middleware.reload/handle-reload
   {:clojure-only? true
@@ -786,8 +787,8 @@ It looks in the directories on the classpath, or in those clj-reload.core/init w
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-clear"
-             {:doc "Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest."
-              :optional code-reloading-before-after-opts
+             {:doc "Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest. A client that reloads right after sends `clear` with the reload instead, as the `before` function may be in a namespace this unloads."
+              :optional (dissoc code-reloading-before-after-opts "clear")
               :returns (dissoc code-reloading-clj-reload-returns "loaded" "error-ns")}}})
 
 (def-wrapper wrap-resource cider.nrepl.middleware.resource/handle-resource
