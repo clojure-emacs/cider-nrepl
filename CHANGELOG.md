@@ -10,6 +10,7 @@
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Name the namespaces the `cider.clj-reload` ops unloaded and loaded, as `:unloaded` and `:loaded`, and the one that failed to load, as `:error-ns`, where they only said how many.
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Reload what was edited before the first `cider.clj-reload/reload` as well, where clj-reload only noted the changes made after it.
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Unload every loaded namespace of the project in `cider.clj-reload/reload-clear`, for the next reload to load, where it unloaded the changed ones, as a reload does anyway.
+- [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Name the namespaces `cider/refresh` and `cider/refresh-all` unloaded and loaded, as `:unloaded` and `:loaded`, the keys the `cider.clj-reload` ops answer with, so a client reads the same reply from either.
 
 ## 0.65.0-alpha1 (2026-12-04)
 

@@ -735,9 +735,9 @@ if applicable, and re-render the updated value."
 (def code-reloading-relink-doc
   "After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.")
 
-(def code-reloading-clj-reload-returns
-  {"progress" "What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load."
-   "unloaded" "List of the namespaces that were unloaded, in the order they were."
+(def code-reloading-returns
+  "What the ops of both reloading tools answer with."
+  {"unloaded" "List of the namespaces that were unloaded, in the order they were."
    "loaded" "List of the namespaces that were loaded, in the order they were. Up to the one that failed, when `status` is `:error`."
    "status" "`:ok` if reloading was successful; otherwise `:error`."
    "error" "A sequence of all causes of the thrown exception when `status` is `:error`."
@@ -746,38 +746,34 @@ if applicable, and re-render the updated value."
    "after" "The name of the after-hook function, echoed when it is invoked."
    "out" "Output produced on stdout/stderr by the before/after hooks."})
 
+(def code-reloading-refresh-returns
+  (assoc code-reloading-returns
+         "reloading" "List of the namespaces that will be loaded, sent before the reload starts."))
+
+(def code-reloading-clj-reload-returns
+  (assoc code-reloading-returns
+         "progress" "What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load."))
+
 (def-wrapper wrap-refresh cider.nrepl.middleware.refresh/handle-refresh
   {:clojure-only? true
    :doc "Refresh middleware."
    :requires #{"clone" #'wrap-print}
    :handles (with-deprecated-aliases
               {"cider/refresh"
-               {:doc (str "Reloads all changed files in dependency order. " code-reloading-relink-doc)
+               {:doc (str "Reloads all changed files in dependency order, using tools.namespace.
+It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. " code-reloading-relink-doc)
                 :optional (merge wrap-print-optional-arguments
                                  {"dirs" "List of directories to scan. If no directories given, defaults to all directories on the classpath."}
                                  code-reloading-before-after-opts)
-                :returns {"reloading" "List of namespaces that will be reloaded."
-                          "status" "`:ok` if reloading was successful; otherwise `:error`."
-                          "error" "A sequence of all causes of the thrown exception when `status` is `:error`."
-                          "error-ns" "The namespace that caused reloading to fail when `status` is `:error`."
-                          "before" "The name of the before-hook function, echoed when it is invoked."
-                          "after" "The name of the after-hook function, echoed when it is invoked."
-                          "out" "Output produced on stdout/stderr by the before/after hooks."}}
+                :returns code-reloading-refresh-returns}
                "cider/refresh-all"
-               {:doc (str "Reloads all files in dependency order. " code-reloading-relink-doc)
+               {:doc (str "Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
                 :optional (merge wrap-print-optional-arguments
-                                 {"dirs" "List of directories to scan. If no directories given, defaults to all directories on the classpath."
-                                  "before" "The namespace-qualified name of a zero-arity function to call before reloading."
-                                  "after" "The namespace-qualified name of a zero-arity function to call after reloading."})
-                :returns {"reloading" "List of namespaces that will be reloaded."
-                          "status" "`:ok` if reloading was successful; otherwise `:error`."
-                          "error" "A sequence of all causes of the thrown exception when `status` is `:error`."
-                          "error-ns" "The namespace that caused reloading to fail when `status` is `:error`."
-                          "before" "The name of the before-hook function, echoed when it is invoked."
-                          "after" "The name of the after-hook function, echoed when it is invoked."
-                          "out" "Output produced on stdout/stderr by the before/after hooks."}}
+                                 {"dirs" "List of directories to scan. If no directories given, defaults to all directories on the classpath."}
+                                 code-reloading-before-after-opts)
+                :returns code-reloading-refresh-returns}
                "cider/refresh-clear"
-               {:doc "Clears the state of the refresh middleware. This can help recover from a failed load or a circular dependency error."}})})
+               {:doc "Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error."}})})
 
 (def-wrapper wrap-reload cider.nrepl.middleware.reload/handle-reload
   {:clojure-only? true

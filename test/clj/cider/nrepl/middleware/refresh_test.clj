@@ -43,6 +43,20 @@
          (session/message {:op "cider/refresh"
                            :dirs dirs-to-reload}))))
 
+(deftest reloaded-names-test
+  (testing "a refresh names what it unloaded and loaded, as clj-reload's ops do"
+    (let [{:keys [reloading] :as response} (session/message {:op "cider/refresh-all"
+                                                             :dirs dirs-to-reload})]
+      (is (seq reloading))
+      (is+ {:loaded reloading
+            :unloaded (mc/in-any-order reloading)}
+           response)))
+
+  (testing "nothing, when nothing changed"
+    (is+ {:loaded [] :unloaded []}
+         (session/message {:op "cider/refresh"
+                           :dirs dirs-to-reload}))))
+
 (deftest before-fn-test
   (testing "before fn works"
     (is+ {:reloading some?
