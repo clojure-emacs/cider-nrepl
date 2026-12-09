@@ -5,8 +5,33 @@
   (:require
    [cider.nrepl.middleware.util :refer [respond-to]]
    [cider.nrepl.middleware.util.reload :as reload-utils]
-   [clj-reload.core :as reload]
-   [clojure.string :as str]))
+   [clojure.string :as str])
+  (:import
+   (java.lang.management ManagementFactory)))
+
+;; Required here and not in the ns form, to tell whether it's this namespace
+;; that loads clj-reload, or the project did already.
+(def ^:private project-loaded-clj-reload?
+  (contains? (loaded-libs) 'clj-reload.core))
+
+(require '[clj-reload.core :as reload])
+
+(defn- look-back-to
+  "Has clj-reload take the files modified since `millis` for changed, when
+  it's been looking since some time after that."
+  [millis]
+  (swap! @#'reload/*state
+         (fn [{:keys [since] :as state}]
+           (cond-> state
+             since (assoc :since (min since millis))))))
+
+;; clj-reload notes what changed from when it's loaded, which is with the first
+;; reload asked for, as this namespace is loaded on demand. What was edited
+;; between the JVM starting and then would never get reloaded, so it's told to
+;; look back to the start. A project that loaded clj-reload has it looking
+;; from then already.
+(when-not project-loaded-clj-reload?
+  (look-back-to (.getStartTime (ManagementFactory/getRuntimeMXBean))))
 
 (defn operation
   [msg]
