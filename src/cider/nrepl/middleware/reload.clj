@@ -40,7 +40,7 @@
               :throw false}] ;; mimic the tools.namespace behavior so that we can use `reload-utils/after-reply` uniformly
     (cond
       (:all msg)   (reload/reload (assoc opts :only :all))
-      (:clear msg) (reload/unload opts)
+      (:clear msg) (reload/unload (assoc opts :only :loaded))
       :else        (reload/reload opts))))
 
 (defn- reload-reply

@@ -3541,7 +3541,7 @@ Returns::
 
 === `cider.clj-reload/reload-clear`
 
-Unloads the namespaces whose files changed, and those depending on them, without loading them again, which the next reload does.
+Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest.
 
 Required parameters::
 {blank}
