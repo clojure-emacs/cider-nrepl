@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1097](https://github.com/clojure-emacs/cider-nrepl/pull/1097): Bump `orchard` to [0.50.0](https://github.com/clojure-emacs/orchard/blob/v0.50.0/CHANGELOG.md) (eldoc reports Java fields as variables, and picked tests run without their namespace's `test-ns-hook`), and remove the deprecated `cider.nrepl.middleware.test/current-report`, which orchard no longer has.
+
 ## 0.65.0-alpha2 (2026-12-09)
 
 - [#1093](https://github.com/clojure-emacs/cider-nrepl/pull/1093): Have `cider/who-implements` return the methods of a multimethod as `:impls`, with the location of their `defmethod`s.

@@ -47,7 +47,6 @@
 ;; The runner moved to `orchard.test`. These keep code that used it from here
 ;; working, including `defmethod`s on `report`, which is the same multimethod.
 
-(def ^{:deprecated "0.63.0"} current-report orchard.test/current-report)
 (def ^{:deprecated "0.63.0"} report orchard.test/report)
 (def ^{:deprecated "0.63.0"} stack-frame orchard.test/stack-frame)
 (def ^{:deprecated "0.63.0"} test-result orchard.test/test-result)
