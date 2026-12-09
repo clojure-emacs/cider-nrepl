@@ -16,6 +16,7 @@
                {:op "cider/toggle-trace-var" :ns "cljs.user" :sym "map"}
                {:op "cider/profile-summary"}
                {:op "cider/refresh"}
+               {:op "cider/reload"}
                {:op "cider.clj-reload/reload"}
                {:op "cider/spec-list"}
                {:op "cider/undef" :ns "cljs.user" :symbol "x"}]]

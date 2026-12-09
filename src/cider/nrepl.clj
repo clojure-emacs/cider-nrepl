@@ -731,7 +731,7 @@ if applicable, and re-render the updated value."
 (def code-reloading-before-after-opts
   {"before" "The namespace-qualified name of a zero-arity function to call before reloading."
    "after" "The namespace-qualified name of a zero-arity function to call after reloading."
-   "clear" "When set, forgets what's loaded first, so that everything loaded is loaded anew, after the `before` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of."})
+   "clear" "When set to `true`, forgets what's loaded first, so that everything loaded is loaded anew, after the `before` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of."})
 
 (def code-reloading-relink-doc
   "After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.")
@@ -761,33 +761,44 @@ if applicable, and re-render the updated value."
    :requires #{"clone" #'wrap-print}
    :handles (with-deprecated-aliases
               {"cider/refresh"
-               {:doc (str "Reloads all changed files in dependency order, using tools.namespace.
+               {:doc (str "Deprecated: use `cider/reload` with `tool` set to `tools.namespace` instead. Reloads all changed files in dependency order, using tools.namespace.
 It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. " code-reloading-relink-doc)
                 :optional code-reloading-before-after-opts
                 :returns code-reloading-refresh-returns}
                "cider/refresh-all"
-               {:doc (str "Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
+               {:doc (str "Deprecated: use `cider/reload` with `all`, and `tool` set to `tools.namespace`, instead. Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
                 :optional code-reloading-before-after-opts
                 :returns code-reloading-refresh-returns}
                "cider/refresh-clear"
-               {:doc "Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send `clear` with the refresh instead."}})})
+               {:doc "Deprecated: use `cider/reload` with `clear`, and `tool` set to `tools.namespace`, instead. Has the next refresh forget what it knows of the files and load them all."}})})
 
 (def-wrapper wrap-reload cider.nrepl.middleware.reload/handle-reload
   {:clojure-only? true
    :doc "Reload middleware."
    :requires #{"clone" #'wrap-print}
-   :handles {"cider.clj-reload/reload"
-             {:doc (str "Reloads all changed files in dependency order,
+   :handles {"cider/reload"
+             {:doc (str "Reloads the namespaces whose files changed, and those depending on them, in dependency order.
+The work is done by clj-reload, which keeps the values of `defonce`s, or by tools.namespace when `tool` says so.
+Either looks in the directories on the classpath, unless the project told it where to look, with clj-reload.core/init or clojure.tools.namespace.repl/set-refresh-dirs. " code-reloading-relink-doc)
+              :optional (assoc code-reloading-before-after-opts
+                               "tool" "What to reload with: `clj-reload`, the default, or `tools.namespace`."
+                               "all" "When set to `true`, reloads all the files there are, changed or not, those of namespaces that were never loaded too.")
+              :returns (assoc code-reloading-returns
+                              "progress" "What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load."
+                              "reloading" "With tools.namespace, the list of the namespaces that will be loaded, sent before the reload starts."
+                              "status" "`:ok` if reloading was successful; otherwise `:error`. `:unknown-tool` for a `tool` that's neither of the two.")}
+             "cider.clj-reload/reload"
+             {:doc (str "Deprecated: use `cider/reload` instead. Reloads all changed files in dependency order,
 using the io.github.tonsky/clj-reload library, which cider-nrepl depends on.
 It looks in the directories on the classpath, or in those clj-reload.core/init was called with. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-all"
-             {:doc (str "Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
+             {:doc (str "Deprecated: use `cider/reload` with `all` instead. Reloads all files in dependency order, those of namespaces that were never loaded too. " code-reloading-relink-doc)
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-clear"
-             {:doc "Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest. A client that reloads right after sends `clear` with the reload instead, as the `before` function may be in a namespace this unloads."
+             {:doc "Deprecated: use `cider/reload` with `clear` instead, which also calls the `before` function while its namespace is still loaded. Unloads the project's namespaces that are loaded, without loading them again, which the next reload does."
               :optional (dissoc code-reloading-before-after-opts "clear")
               :returns (dissoc code-reloading-clj-reload-returns "loaded" "error-ns")}}})
 

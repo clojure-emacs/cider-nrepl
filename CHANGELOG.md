@@ -12,7 +12,8 @@
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Unload every loaded namespace of the project in `cider.clj-reload/reload-clear`, for the next reload to load, where it unloaded the changed ones, as a reload does anyway.
 - [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Name the namespaces `cider/refresh` and `cider/refresh-all` unloaded and loaded, as `:unloaded` and `:loaded`, the keys the `cider.clj-reload` ops answer with, so a client reads the same reply from either.
 - [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Keep a `cider/refresh-clear` that arrives while a refresh runs for the next refresh, where the running one dropped it as it finished.
-- [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Take `clear` in the reload and refresh ops, which forgets what's loaded and loads it anew in the one request, after the `before` function ran, where a client had to send the clear op first.
+- [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Add the `cider/reload` op, which reloads with clj-reload or, with `tool` set to `tools.namespace`, with tools.namespace, takes `all` and `clear` as options and answers alike for both, and deprecate the `cider/refresh` and `cider.clj-reload` ops in its favor.
+- [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Take `clear` in the deprecated reload and refresh ops too, which forgets what's loaded and loads it anew in the one request, after the `before` function ran, where a client had to send the clear op first.
 
 ## 0.65.0-alpha1 (2026-12-04)
 

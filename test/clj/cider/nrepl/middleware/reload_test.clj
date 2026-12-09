@@ -122,6 +122,44 @@
                                :clear "true"
                                :before "cider-nrepl-reload.hooks/stop"}))))))
 
+(deftest generic-reload-op-test
+  (testing "cider/reload reloads with clj-reload when no tool is named"
+    (is+ {:progress #"Reloaded 0 namespaces"
+          :loaded []
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/reload"})))
+
+  (testing "all and clear are options of it"
+    (is+ {:loaded (mc/in-any-order util-test-namespaces)
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/reload" :all "true"}))
+    (is+ {:loaded (mc/in-any-order util-test-namespaces)
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/reload" :clear "true"}))
+    (is+ {:loaded []}
+         (session/message {:op "cider/reload" :clear "false"})))
+
+  (testing "it reloads with tools.namespace when asked to, and answers alike"
+    (session/message {:op "cider/refresh" :dirs dirs-to-reload})
+    (is+ {:progress mc/absent
+          :reloading []
+          :loaded []
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/reload" :tool "tools.namespace" :dirs dirs-to-reload}))
+    (let [{:keys [reloading] :as response}
+          (session/message {:op "cider/reload" :tool "tools.namespace" :all "true" :dirs dirs-to-reload})]
+      (is (seq reloading))
+      (is+ {:loaded reloading
+            :status #{"done" "ok"}}
+           response))
+    (is+ {:reloading not-empty
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/reload" :tool "tools.namespace" :clear "true" :dirs dirs-to-reload})))
+
+  (testing "a tool it doesn't know is an error"
+    (is+ {:status #{"done" "error" "unknown-tool"}}
+         (session/message {:op "cider/reload" :tool "nrepl-refresh"}))))
+
 (deftest reload-relinks-test
   (testing "aliases in a namespace it doesn't reload point at the one it reloaded"
     (require 'cider.nrepl.middleware.util.meta-test)

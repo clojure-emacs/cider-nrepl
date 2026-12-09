@@ -13,6 +13,11 @@
   (:import
    (clojure.lang Namespace Var)))
 
+(defn flag?
+  "Whether msg has the option `k` set, which comes as the string \"true\"."
+  [msg k]
+  (= "true" (str (get msg k))))
+
 (defn error-reply [{:keys [error error-ns]} msg]
   (remember-analyzed-exception! (:session msg) error)
   (respond-to msg (cond-> {:status :error}

@@ -101,8 +101,8 @@ A few things to keep in mind about the table below:
 
 | `wrap-reload`
 | No*
-| `cider.clj-reload/reload`, `cider.clj-reload/reload-all`, `cider.clj-reload/reload-clear`
-| Code reloading, powered by `clj-reload`.
+| `cider/reload`
+| Code reloading, powered by `clj-reload` or `tools.namespace`. The `cider.clj-reload` ops are the older way to ask for the first.
 
 | `wrap-resource`
 | No

@@ -94,7 +94,7 @@
               ;; Taken as it's read, so a clear asked for while this
               ;; refresh runs is there for the next one.
               (when (or (compare-and-set! client-requested-clear? true false)
-                        (:clear msg))
+                        (reload-utils/flag? msg :clear))
                 (vreset! refresh-tracker (track/tracker)))
               (vswap! refresh-tracker
                       (fn [tracker]

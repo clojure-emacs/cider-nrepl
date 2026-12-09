@@ -1010,7 +1010,7 @@ Returns::
 
 === `refresh`
 
-Deprecated: use ``cider/refresh`` instead. Reloads all changed files in dependency order, using tools.namespace.
+Deprecated: use ``cider/refresh`` instead. Deprecated: use ``cider/reload`` with ``tool`` set to ``tools.namespace`` instead. Reloads all changed files in dependency order, using tools.namespace.
 It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
@@ -1019,7 +1019,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -1037,7 +1037,7 @@ Returns::
 
 === `refresh-all`
 
-Deprecated: use ``cider/refresh-all`` instead. Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Deprecated: use ``cider/refresh-all`` instead. Deprecated: use ``cider/reload`` with ``all``, and ``tool`` set to ``tools.namespace``, instead. Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -1045,7 +1045,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -1063,7 +1063,7 @@ Returns::
 
 === `refresh-clear`
 
-Deprecated: use ``cider/refresh-clear`` instead. Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send ``clear`` with the refresh instead.
+Deprecated: use ``cider/refresh-clear`` instead. Deprecated: use ``cider/reload`` with ``clear``, and ``tool`` set to ``tools.namespace``, instead. Has the next refresh forget what it knows of the files and load them all.
 
 Required parameters::
 {blank}
@@ -2864,7 +2864,7 @@ Returns::
 
 === `cider/refresh`
 
-Reloads all changed files in dependency order, using tools.namespace.
+Deprecated: use ``cider/reload`` with ``tool`` set to ``tools.namespace`` instead. Reloads all changed files in dependency order, using tools.namespace.
 It looks in the directories on the classpath, or in those clojure.tools.namespace.repl/set-refresh-dirs was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
@@ -2873,7 +2873,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -2891,7 +2891,7 @@ Returns::
 
 === `cider/refresh-all`
 
-Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Deprecated: use ``cider/reload`` with ``all``, and ``tool`` set to ``tools.namespace``, instead. Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -2899,7 +2899,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -2917,7 +2917,7 @@ Returns::
 
 === `cider/refresh-clear`
 
-Has the next refresh forget what it knows of the files and load them all. This can help recover from a failed load or a circular dependency error. A client that reloads right after can send ``clear`` with the refresh instead.
+Deprecated: use ``cider/reload`` with ``clear``, and ``tool`` set to ``tools.namespace``, instead. Has the next refresh forget what it knows of the files and load them all.
 
 Required parameters::
 {blank}
@@ -2927,6 +2927,37 @@ Optional parameters::
 
 Returns::
 {blank}
+
+
+=== `cider/reload`
+
+Reloads the namespaces whose files changed, and those depending on them, in dependency order.
+The work is done by clj-reload, which keeps the values of ``defonce``s, or by tools.namespace when ``tool`` says so.
+Either looks in the directories on the classpath, unless the project told it where to look, with clj-reload.core/init or clojure.tools.namespace.repl/set-refresh-dirs. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+
+Required parameters::
+{blank}
+
+Optional parameters::
+* `:after` The namespace-qualified name of a zero-arity function to call after reloading.
+* `:all` When set to ``true``, reloads all the files there are, changed or not, those of namespaces that were never loaded too.
+* `:before` The namespace-qualified name of a zero-arity function to call before reloading.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:tool` What to reload with: ``clj-reload``, the default, or ``tools.namespace``.
+
+
+Returns::
+* `:after` The name of the after-hook function, echoed when it is invoked.
+* `:before` The name of the before-hook function, echoed when it is invoked.
+* `:error` A sequence of all causes of the thrown exception when ``status`` is ``:error``.
+* `:error-ns` The namespace that failed to load when ``status`` is ``:error``.
+* `:loaded` List of the namespaces that were loaded, in the order they were. Up to the one that failed, when ``status`` is ``:error``.
+* `:out` Output produced on stdout/stderr by the before/after hooks.
+* `:progress` What clj-reload logs as it goes: how many namespaces it reloads, and the one that failed to load.
+* `:reloading` With tools.namespace, the list of the namespaces that will be loaded, sent before the reload starts.
+* `:status` ``:ok`` if reloading was successful; otherwise ``:error``. ``:unknown-tool`` for a ``tool`` that's neither of the two.
+* `:unloaded` List of the namespaces that were unloaded, in the order they were.
+
 
 
 === `cider/resolve-alias`
@@ -3475,7 +3506,7 @@ Returns::
 
 === `cider.clj-reload/reload`
 
-Reloads all changed files in dependency order,
+Deprecated: use ``cider/reload`` instead. Reloads all changed files in dependency order,
 using the io.github.tonsky/clj-reload library, which cider-nrepl depends on.
 It looks in the directories on the classpath, or in those clj-reload.core/init was called with. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
@@ -3485,7 +3516,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -3503,7 +3534,7 @@ Returns::
 
 === `cider.clj-reload/reload-all`
 
-Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
+Deprecated: use ``cider/reload`` with ``all`` instead. Reloads all files in dependency order, those of namespaces that were never loaded too. After a reload, the session stays in its namespace, as the reload made it anew, and the aliases and refers of the namespaces it didn't reload, like the REPL's, point at the namespaces it made anew and their vars.
 
 Required parameters::
 {blank}
@@ -3511,7 +3542,7 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:clear` When set, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
+* `:clear` When set to ``true``, forgets what's loaded first, so that everything loaded is loaded anew, after the ``before`` function ran. This can help recover from a reload that left things in a state a plain one doesn't get out of.
 
 
 Returns::
@@ -3529,7 +3560,7 @@ Returns::
 
 === `cider.clj-reload/reload-clear`
 
-Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest. A client that reloads right after sends ``clear`` with the reload instead, as the ``before`` function may be in a namespace this unloads.
+Deprecated: use ``cider/reload`` with ``clear`` instead, which also calls the ``before`` function while its namespace is still loaded. Unloads the project's namespaces that are loaded, without loading them again, which the next reload does.
 
 Required parameters::
 {blank}

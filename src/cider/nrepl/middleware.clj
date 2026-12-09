@@ -39,6 +39,7 @@
   "Set of nREPL ops that can lead to code being evaluated."
   #{"eval" "load-file"
     "cider/refresh" "refresh" "cider/refresh-all" "refresh-all" "cider/refresh-clear" "refresh-clear"
+    "cider/reload"
     "cider.clj-reload/reload" "cider.clj-reload/reload-all" "cider.clj-reload/reload-clear"
     "cider/toggle-trace-var" "toggle-trace-var" "cider/toggle-trace-ns" "toggle-trace-ns"
     "cider/undef" "undef" "cider/undef-all" "undef-all"

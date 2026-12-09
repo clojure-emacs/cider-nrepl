@@ -44,11 +44,11 @@
                         (respond-to msg {:progress (str/join " " args)}))
               :throw false}] ;; mimic the tools.namespace behavior so that we can use `reload-utils/after-reply` uniformly
     (cond
-      (::unload msg) (reload/unload (assoc opts :only :loaded))
-      (:all msg)     (reload/reload (assoc opts :only :all))
+      (::unload msg)                  (reload/unload (assoc opts :only :loaded))
+      (reload-utils/flag? msg :all)   (reload/reload (assoc opts :only :all))
       ;; All that's loaded counts as changed.
-      (:clear msg)   (reload/reload (assoc opts :only :loaded))
-      :else          (reload/reload opts))))
+      (reload-utils/flag? msg :clear) (reload/reload (assoc opts :only :loaded))
+      :else                           (reload/reload opts))))
 
 (defn- reload-reply
   [{:keys [session id] :as msg}]
@@ -69,9 +69,22 @@
 
           (fn [] (respond-to msg {:status :done})))))
 
+(defn- refresh-reply
+  "Has the refresh middleware do the reload, with tools.namespace. It's
+  looked up when asked for, so that tools.namespace is only loaded for those
+  who reload with it."
+  [handler msg]
+  ((requiring-resolve 'cider.nrepl.middleware.refresh/handle-refresh)
+   handler
+   (assoc msg :op (if (reload-utils/flag? msg :all) "cider/refresh-all" "cider/refresh"))))
+
 (defn handle-reload [handler msg]
   (case (:op msg)
+    "cider/reload" (case (:tool msg "clj-reload")
+                     "clj-reload" (reload-reply msg)
+                     "tools.namespace" (refresh-reply handler msg)
+                     (respond-to msg {:status #{:error :unknown-tool :done}}))
     "cider.clj-reload/reload" (reload-reply msg)
-    "cider.clj-reload/reload-all" (reload-reply (assoc msg :all true))
+    "cider.clj-reload/reload-all" (reload-reply (assoc msg :all "true"))
     "cider.clj-reload/reload-clear" (reload-reply (assoc msg ::unload true))
     (handler msg)))
