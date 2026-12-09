@@ -794,7 +794,7 @@ It looks in the directories on the classpath, or in those clj-reload.core/init w
               :optional code-reloading-before-after-opts
               :returns code-reloading-clj-reload-returns}
              "cider.clj-reload/reload-clear"
-             {:doc "Unloads the namespaces whose files changed, and those depending on them, without loading them again, which the next reload does."
+             {:doc "Unloads the project's namespaces that are loaded, without loading them again, which the next reload does. This can help recover from a failed load: clear, fix the code, load it by hand, then reload the rest."
               :optional code-reloading-before-after-opts
               :returns (dissoc code-reloading-clj-reload-returns "loaded" "error-ns")}}})
 

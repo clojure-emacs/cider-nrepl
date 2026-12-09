@@ -90,10 +90,18 @@
              (session/message {:op "cider.clj-reload/reload"}))))))
 
 (deftest reload-clear-op-test
-  (testing "reload-clear op works"
-    (is+ {:progress "Reloading 0 namespaces..."
+  (testing "reload-clear unloads what's loaded, changed or not"
+    (session/message {:op "cider.clj-reload/reload-all"})
+    (is+ {:unloaded (mc/in-any-order util-test-namespaces)
+          :loaded mc/absent
           :status #{"done" "ok"}}
-         (session/message {:op "cider.clj-reload/reload-clear"}))))
+         (session/message {:op "cider.clj-reload/reload-clear"}))
+    (is (not-any? find-ns (map symbol util-test-namespaces))))
+
+  (testing "and the next reload loads it"
+    (is+ {:loaded (mc/in-any-order util-test-namespaces)
+          :status #{"done" "ok"}}
+         (session/message {:op "cider.clj-reload/reload"}))))
 
 (deftest reload-relinks-test
   (testing "aliases in a namespace it doesn't reload point at the one it reloaded"
