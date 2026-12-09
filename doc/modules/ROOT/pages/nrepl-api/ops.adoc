@@ -1019,7 +1019,6 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:dirs` List of directories to scan. If no directories given, defaults to all directories on the classpath.
 
 
 Returns::
@@ -1045,7 +1044,6 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:dirs` List of directories to scan. If no directories given, defaults to all directories on the classpath.
 
 
 Returns::
@@ -2873,7 +2871,6 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:dirs` List of directories to scan. If no directories given, defaults to all directories on the classpath.
 
 
 Returns::
@@ -2899,7 +2896,6 @@ Required parameters::
 Optional parameters::
 * `:after` The namespace-qualified name of a zero-arity function to call after reloading.
 * `:before` The namespace-qualified name of a zero-arity function to call before reloading.
-* `:dirs` List of directories to scan. If no directories given, defaults to all directories on the classpath.
 
 
 Returns::
