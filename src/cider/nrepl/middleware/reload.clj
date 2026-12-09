@@ -44,9 +44,11 @@
                         (respond-to msg {:progress (str/join " " args)}))
               :throw false}] ;; mimic the tools.namespace behavior so that we can use `reload-utils/after-reply` uniformly
     (cond
-      (:all msg)   (reload/reload (assoc opts :only :all))
-      (:clear msg) (reload/unload (assoc opts :only :loaded))
-      :else        (reload/reload opts))))
+      (::unload msg) (reload/unload (assoc opts :only :loaded))
+      (:all msg)     (reload/reload (assoc opts :only :all))
+      ;; All that's loaded counts as changed.
+      (:clear msg)   (reload/reload (assoc opts :only :loaded))
+      :else          (reload/reload opts))))
 
 (defn- reload-reply
   [{:keys [session id] :as msg}]
@@ -71,5 +73,5 @@
   (case (:op msg)
     "cider.clj-reload/reload" (reload-reply msg)
     "cider.clj-reload/reload-all" (reload-reply (assoc msg :all true))
-    "cider.clj-reload/reload-clear" (reload-reply (assoc msg :clear true))
+    "cider.clj-reload/reload-clear" (reload-reply (assoc msg ::unload true))
     (handler msg)))

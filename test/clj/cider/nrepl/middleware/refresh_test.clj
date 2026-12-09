@@ -57,6 +57,15 @@
          (session/message {:op "cider/refresh"
                            :dirs dirs-to-reload}))))
 
+(deftest refresh-with-clear-test
+  (testing "clear with a refresh has it load everything again"
+    (session/message {:op "cider/refresh" :dirs dirs-to-reload})
+    (is+ {:reloading []}
+         (session/message {:op "cider/refresh" :dirs dirs-to-reload}))
+    (is+ {:reloading not-empty
+          :status #{"done" "ok"}}
+         (session/message {:op "cider/refresh" :dirs dirs-to-reload :clear "true"}))))
+
 (defn clearing-fn []
   (reset! r/client-requested-clear? true))
 

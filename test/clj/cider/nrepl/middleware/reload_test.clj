@@ -103,6 +103,25 @@
           :status #{"done" "ok"}}
          (session/message {:op "cider.clj-reload/reload"}))))
 
+(deftest reload-with-clear-test
+  (testing "clear with a reload loads what's loaded anew, changed or not"
+    (session/message {:op "cider.clj-reload/reload-all"})
+    (is+ {:unloaded (mc/in-any-order util-test-namespaces)
+          :loaded (mc/in-any-order util-test-namespaces)
+          :status #{"done" "ok"}}
+         (session/message {:op "cider.clj-reload/reload" :clear "true"})))
+
+  (testing "after the before function, which a namespace it unloads may have"
+    (with-project {"hooks" "(ns cider-nrepl-reload.hooks)\n(defn stop [] (println \"stopped\"))"}
+      (fn [file]
+        (load-file (str (file "hooks")))
+        (is+ {:out "stopped\n"
+              :loaded ["cider-nrepl-reload.hooks"]
+              :status #{"done" "invoking-before" "invoked-before" "ok"}}
+             (session/message {:op "cider.clj-reload/reload"
+                               :clear "true"
+                               :before "cider-nrepl-reload.hooks/stop"}))))))
+
 (deftest reload-relinks-test
   (testing "aliases in a namespace it doesn't reload point at the one it reloaded"
     (require 'cider.nrepl.middleware.util.meta-test)

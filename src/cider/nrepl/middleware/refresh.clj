@@ -93,7 +93,8 @@
             (locking refresh-tracker
               ;; Taken as it's read, so a clear asked for while this
               ;; refresh runs is there for the next one.
-              (when (compare-and-set! client-requested-clear? true false)
+              (when (or (compare-and-set! client-requested-clear? true false)
+                        (:clear msg))
                 (vreset! refresh-tracker (track/tracker)))
               (vswap! refresh-tracker
                       (fn [tracker]
