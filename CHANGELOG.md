@@ -7,6 +7,7 @@
 ## master (unreleased)
 
 - [#1094](https://github.com/clojure-emacs/cider-nrepl/pull/1094): Have `cider/ns-path` find a namespace that isn't on the classpath by the file of its vars, and leave `:path` and `:url` out when it can't find the file, where it returned empty strings.
+- [#1082](https://github.com/clojure-emacs/cider-nrepl/issues/1082): Stop describing the `cider/debug-middleware` op, which nothing handled.
 - [#1081](https://github.com/clojure-emacs/cider-nrepl/issues/1081): Reply to `cider/get-state`, with the `state` and `done` statuses, where it worked the state out and sent nothing.
 
 ## 0.65.0-alpha3 (2026-12-09)

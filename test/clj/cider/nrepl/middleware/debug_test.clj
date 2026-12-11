@@ -1,5 +1,6 @@
 (ns ^:debugger cider.nrepl.middleware.debug-test
   (:require
+   [cider.nrepl]
    [cider.nrepl.middleware.util.instrument :as ins]
    [cider.nrepl.middleware.util.nrepl]
    [cider.nrepl.middleware.debug  :as d]
@@ -10,6 +11,16 @@
    [clojure.walk :as walk]
    [nrepl.middleware.interruptible-eval :refer [*msg*]]
    [nrepl.transport :as t]))
+
+(deftest described-ops-are-handled-test
+  (testing "wrap-debug handles every op its descriptor lists"
+    (with-redefs [d/initialize (constantly nil)
+                  d/instrumented-defs-reply (constantly nil)]
+      (doseq [op (-> #'cider.nrepl/wrap-debug meta
+                     :nrepl.middleware/descriptor :handles keys)]
+        (let [passed-on? (atom false)]
+          (d/handle-debug (fn [_] (reset! passed-on? true)) {:op op})
+          (is (not @passed-on?) op))))))
 
 (def ^:const bfkey :cider.nrepl.middleware.util.instrument/breakfunction)
 

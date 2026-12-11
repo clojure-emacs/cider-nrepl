@@ -46,7 +46,7 @@ A few things to keep in mind about the table below:
 
 | `wrap-debug`
 | No
-| `cider/init-debugger`, `cider/debug-input`, `cider/debug-instrumented-defs`, `cider/debug-middleware` (also wraps `eval`)
+| `cider/init-debugger`, `cider/debug-input`, `cider/debug-instrumented-defs` (also wraps `eval`)
 | The interactive debugger: instrument code via the `#break`/`#dbg` reader tags and step through it.
 
 | `wrap-enlighten`
