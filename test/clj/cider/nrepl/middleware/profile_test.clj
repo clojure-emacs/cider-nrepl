@@ -9,7 +9,10 @@
 (defn- with-clear-and-unprofile [f]
   (orchard.profile/clear)
   (orchard.profile/unprofile-all)
-  (f))
+  (try
+    (f)
+    (finally
+      (orchard.profile/unprofile-all))))
 
 (use-fixtures :each session/session-fixture with-clear-and-unprofile)
 
@@ -35,6 +38,19 @@
                           (mc/prefix ["Class: " [:value "clojure.lang.ArraySeq" 0] [:newline]
                                       "Count: " "1" [:newline] [:newline]
                                       "--- Contents:" [:newline] [:newline]]))]}
+         (session/message {:op "cider/profile-summary"}))))
+
+(deftest empty-profile-summary-test
+  (testing "nothing profiled yet"
+    (is+ {:status #{"done"}
+          :value [(mc/via read-string
+                          (mc/embeds ["Count: " "0"]))]}
+         (session/message {:op "cider/profile-summary"})))
+  (testing "a var profiled, but not called yet"
+    (session/message {:op  "cider/profile-toggle-var"
+                      :ns  "clojure.core"
+                      :sym "zipmap"})
+    (is+ {:status #{"done"}}
          (session/message {:op "cider/profile-summary"}))))
 
 (deftest toggle-profile-ns-test
