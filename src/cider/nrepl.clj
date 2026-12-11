@@ -695,9 +695,11 @@ if applicable, and re-render the updated value."
    :expects (cljs/maybe-add-piggieback #{"eval"})
    :handles (with-deprecated-aliases
               {"cider/out-subscribe"
-               {:doc "Change #'*out* so that it also prints to active sessions, even outside an eval scope."}
+               {:doc "Change #'*out* so that it also prints to active sessions, even outside an eval scope."
+                :returns {"out-subscribe" "The id of the subscribed session."}}
                "cider/out-unsubscribe"
-               {:doc "Change #'*out* so that it no longer prints to active sessions outside an eval scope."}})})
+               {:doc "Change #'*out* so that it no longer prints to active sessions outside an eval scope."
+                :returns {"out-unsubscribe" "The id of the unsubscribed session."}}})})
 
 (def-wrapper wrap-profile cider.nrepl.middleware.profile/handle-profile
   {:clojure-only? true

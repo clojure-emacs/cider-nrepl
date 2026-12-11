@@ -180,4 +180,4 @@ Please do not inline; they must not be recomputed at runtime."}
 (defn handle-out [handler msg]
   (with-safe-transport handler msg
     (with-op-aliases {"cider/out-subscribe" subscribe-session
-                      "cider/out-unsubscribe" unsubscribe-session})))
+                      "cider/out-unsubscribe" (comp unsubscribe-session :session)})))

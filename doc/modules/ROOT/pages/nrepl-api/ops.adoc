@@ -971,7 +971,8 @@ Optional parameters::
 {blank}
 
 Returns::
-{blank}
+* `:out-subscribe` The id of the subscribed session.
+
 
 
 === `out-unsubscribe`
@@ -985,7 +986,8 @@ Optional parameters::
 {blank}
 
 Returns::
-{blank}
+* `:out-unsubscribe` The id of the unsubscribed session.
+
 
 
 === `refresh`
@@ -2721,7 +2723,8 @@ Optional parameters::
 {blank}
 
 Returns::
-{blank}
+* `:out-subscribe` The id of the subscribed session.
+
 
 
 === `cider/out-unsubscribe`
@@ -2735,7 +2738,8 @@ Optional parameters::
 {blank}
 
 Returns::
-{blank}
+* `:out-unsubscribe` The id of the unsubscribed session.
+
 
 
 === `cider/profile-clear`
