@@ -1,10 +1,10 @@
 (ns cider.nrepl.middleware.tap
   "Stream values sent to `tap>' to the client, and let it inspect them.
 
-  A subscription registers an `add-tap' handler that, for each tapped value,
-  retains it (bounded, for later inspection) and forwards a short summary to the
-  client on the subscribing request - mirroring how the trace middleware streams
-  events.  `cider/tap-inspect' starts a normal inspector session on a retained
+  While anyone is subscribed, an `add-tap' handler retains each tapped value
+  (bounded, for later inspection) and forwards a short summary to every
+  subscriber on its subscribing request - mirroring how the trace middleware
+  streams events.  `cider/tap-inspect' starts a normal inspector session on a retained
   value by its index, so the client reuses the existing inspector UI."
   (:require
    [cider.nrepl.middleware.inspect :as inspect]
@@ -39,6 +39,12 @@
       :next
       dec))
 
+(defn- release!
+  "Let go of the retained values.  The indices carry on from where they were,
+  so that an index a client still holds can't come to name another value."
+  []
+  (swap! retained assoc :vals {} :order clojure.lang.PersistentQueue/EMPTY))
+
 (defn- summarize
   "Return a short, bencode-friendly description of a tapped VALUE."
   [value]
@@ -58,35 +64,50 @@
       (counted? value) (assoc :count (count value)))))
 
 (def ^:private subscriptions
-  "Map of subscription id -> the `add-tap' handler registered for it."
+  "Map of subscription id -> the message of the request that subscribed."
   (atom {}))
 
+(declare tap-handler)
+
 (defn- unsubscribe!
-  "Drop the tap subscription with the given id, if it still exists."
+  "Drop the tap subscription with the given id, if it still exists.  The last
+  one to go takes the tap handler and the retained values with it."
   [id]
-  (when-let [tap-fn (get @subscriptions id)]
-    (remove-tap tap-fn)
-    (swap! subscriptions dissoc id)))
+  (locking subscriptions
+    (when (and (contains? @subscriptions id)
+               (empty? (swap! subscriptions dissoc id)))
+      (remove-tap tap-handler)
+      (release!))))
+
+(defn- tap-handler
+  "Retain a tapped VALUE, once, and send its summary to every subscriber."
+  [value]
+  ;; Under the lock, so that a value isn't retained after the last subscription
+  ;; went and released the others.
+  (when-let [[subscribers idx] (locking subscriptions
+                                 (when-let [subscribers (seq @subscriptions)]
+                                   [subscribers (retain! value)]))]
+    (let [summary (assoc (summarize value) :idx idx)]
+      (doseq [[id msg] subscribers]
+        (try
+          (respond-to msg
+                      :cider/tap-value summary
+                      :status :cider/tap-value)
+          (catch Exception _
+            ;; The client vanished without unsubscribing (its transport is
+            ;; closed), so sending to it would fail on every future `tap>`.
+            ;; Drop the dead subscription.
+            (unsubscribe! id)))))))
 
 (defn tap-subscribe
   "Stream a summary of every tapped value to the client until
-  `cider/tap-unsubscribe'.  Registers an `add-tap' handler that forwards each
-  value on this request and retains it for `cider/tap-inspect'."
+  `cider/tap-unsubscribe'.  The values are retained for `cider/tap-inspect'
+  for as long as anyone is subscribed."
   [msg]
-  (let [id     (str (UUID/randomUUID))
-        tap-fn (fn [value]
-                 (let [idx (retain! value)]
-                   (try
-                     (respond-to msg
-                                 :cider/tap-value (assoc (summarize value) :idx idx)
-                                 :status :cider/tap-value)
-                     (catch Exception _
-                       ;; The client vanished without unsubscribing (its
-                       ;; transport is closed), so this handler would fail on
-                       ;; every future `tap>`. Drop the dead subscription.
-                       (unsubscribe! id)))))]
-    (swap! subscriptions assoc id tap-fn)
-    (add-tap tap-fn)
+  (let [id (str (UUID/randomUUID))]
+    (locking subscriptions
+      (swap! subscriptions assoc id msg)
+      (add-tap tap-handler))
     {:cider/tap-subscribe id}))
 
 (defn tap-unsubscribe

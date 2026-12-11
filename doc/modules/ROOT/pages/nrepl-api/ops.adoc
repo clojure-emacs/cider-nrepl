@@ -3133,7 +3133,7 @@ Returns::
 
 === `cider/tap-inspect`
 
-Start an inspector session on a retained tapped value.
+Start an inspector session on a retained tapped value. The last 100 tapped values are retained, for as long as anyone is subscribed.
 
 Required parameters::
 * `:idx` The index of the tapped value to inspect
@@ -3143,6 +3143,7 @@ Optional parameters::
 {blank}
 
 Returns::
+* `:status` "tap-value-not-retained" if the value is no longer retained
 * `:value` The inspector rendering of the tapped value
 
 

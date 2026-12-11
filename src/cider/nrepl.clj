@@ -986,9 +986,10 @@ stack frame of the most recent exception."
               :requires {"subscription" "The id of the subscription to remove"}
               :returns  {"cider/tap-unsubscribe" "The id of the removed subscription"}}
              "cider/tap-inspect"
-             {:doc      "Start an inspector session on a retained tapped value."
+             {:doc      "Start an inspector session on a retained tapped value. The last 100 tapped values are retained, for as long as anyone is subscribed."
               :requires {"idx" "The index of the tapped value to inspect"}
-              :returns  {"value" "The inspector rendering of the tapped value"}}}})
+              :returns  {"value" "The inspector rendering of the tapped value"
+                         "status" "\"tap-value-not-retained\" if the value is no longer retained"}}}})
 
 (def-wrapper wrap-tracker cider.nrepl.middleware.track-state/handle-tracker
   mw/ops-that-can-eval
