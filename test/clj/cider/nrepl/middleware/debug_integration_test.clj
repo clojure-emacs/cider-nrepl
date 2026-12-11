@@ -110,6 +110,7 @@
 (def-debug-op :continue)
 (def-debug-op :continue-all)
 (def-debug-op :in)
+(def-debug-op :quit)
 
 (defmethod debugger-send :out [_ & [force?]]
   (nrepl-send {:op "debug-input" :input (str {:response :out :force? force?}) :key (current-key)}))
@@ -316,6 +317,29 @@
     (<-- {:debug-value "2" :coor [1 3 1]}) ; a in foo
     (--> :continue-all)
     (<-- {:value ":fin"})
+    (<-- {:status ["done"]})))
+
+(deftest quit-test
+  (--> :eval "(ns user.test.debug)")
+  (<-- {:ns "user.test.debug"})
+  (<-- {:status ["done"]})
+
+  (--> :eval "(do (def reached (atom []))
+                  (defn foo [a] #dbg (* a 2))
+                  (defn boo [] (dotimes [n 5] (foo n) (swap! reached conj n)) :fin))")
+  (<-- {:value "#'user.test.debug/boo"})
+  (<-- {:status ["done"]})
+
+  (testing "quit ends the evaluation, which doesn't get to the next breakpoint"
+    (--> :eval "(boo)")
+    (<-- {:debug-value "0" :coor [2 3 1]}) ; a in foo
+    (--> :continue)
+    (<-- {:debug-value "1" :coor [2 3 1]})
+    (--> :quit)
+    (<-- {:value "QUIT"})
+    (<-- {:status ["done"]})
+    (--> :eval "@reached")
+    (<-- {:value "[0]"})
     (<-- {:status ["done"]})))
 
 (deftest call-instrumented-fn-when-stepping-out-test

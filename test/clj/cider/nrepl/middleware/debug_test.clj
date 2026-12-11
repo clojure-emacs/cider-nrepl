@@ -266,19 +266,19 @@
                            nil))))
                '{x 10}))))))
 
-(deftest abort-without-session-thread-test
-  ;; #1018: quitting a debug session (`q`) calls `abort!`, which stops the eval
-  ;; thread read from the session metadata. In some setups that metadata carries
-  ;; no `:thread`, and `abort!` used to NPE trying to `.stop` nil. It must quit
-  ;; cleanly (reply with QUIT) instead.
+(deftest abort-test
+  ;; #1018: quitting a debug session (`q`) calls `abort!`, which used to stop
+  ;; the eval thread read from the session metadata. There's no `:thread`
+  ;; there, so it NPEd trying to `.stop` nil, and then did nothing at all,
+  ;; leaving the evaluation to go on to the next breakpoint. It replies with
+  ;; QUIT and leaves the code being debugged.
   (let [sent (atom [])]
     (with-redefs [t/send (fn [_ msg] (swap! sent conj msg))]
       (binding [*msg* {:transport :fake
                        :id "id"
-                       ;; a session atom with no :thread in its metadata
                        :session (atom {})}]
-        (is (nil? (#'d/abort!)) "returns without throwing")
-        (is (= 'QUIT (:value (first @sent))) "replies with QUIT")))))
+        (is (thrown? ThreadDeath (#'d/abort!)))
+        (is (= ['QUIT] (map :value @sent)) "replies with QUIT")))))
 
 (defn- read-with-debug-readers
   "Read `code` with cider's debug/enlighten reader macros active, the way the

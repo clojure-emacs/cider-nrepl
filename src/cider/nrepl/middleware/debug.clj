@@ -130,16 +130,16 @@
              (:deeper :before) {:mode mode :coor coor :code code :force? force?}))))
 
 (defn- abort!
-  "Stop current eval thread.
+  "Stop the evaluation that's being debugged, on whose thread this runs.
   This does not quit the repl, it only interrupts an eval operation."
   []
   (if (map? *msg*)
     (do
       (respond-to *msg* :value 'QUIT)
-      (when-let [t (:thread (meta (:session *msg*)))]
-        ;; n.u.threading namespace appeared in nREPL 1.3, don't fail when on
-        ;; earlier nREPL versions.
-        ((requiring-resolve 'nrepl.util.threading/interrupt-stop) t)))
+      ;; Leave the code being debugged the way a stopped thread does. nREPL
+      ;; takes a ThreadDeath for an interrupt, so it ends the evaluation
+      ;; without reporting an error, and the code is unlikely to catch it.
+      (throw (ThreadDeath.)))
     ;; We can't really abort if there's no *msg*, so we do our best
     ;; impression of that. This is only used in some panic situations,
     ;; the user won't be offered the :quit option if there's no *msg*.
