@@ -42,12 +42,19 @@
 (defn- summarize
   "Return a short, bencode-friendly description of a tapped VALUE."
   [value]
-  (let [s   (binding [*print-length* 8, *print-level* 4] (pr-str value))
-        max 200]
-    (cond-> {:summary (if (> (count s) max)
-                        (str (subs s 0 max) " …")
-                        s)
-             :type    (if (nil? value) "nil" (.getName (class value)))}
+  (let [type (if (nil? value) "nil" (.getName (class value)))
+        max  200]
+    ;; Printing runs code of the value's own, a lazy seq's for one, and that
+    ;; can throw.  Such a value is summarized by its type alone.
+    (cond-> {:summary (try
+                        (let [s (binding [*print-length* 8, *print-level* 4]
+                                  (pr-str value))]
+                          (if (> (count s) max)
+                            (str (subs s 0 max) " …")
+                            s))
+                        (catch Exception _
+                          (str "#<" type ">")))
+             :type    type}
       (counted? value) (assoc :count (count value)))))
 
 (def ^:private subscriptions
