@@ -69,3 +69,19 @@
             "the dead subscription was pruned")
         (finally
           (tap-unsubscribe {:subscription id}))))))
+
+(deftest tap-unprintable-value-test
+  (testing "a value that can't be printed is summarized by its type, and later taps keep coming"
+    (let [sent (atom [])
+          {id :cider/tap-subscribe} (tap-subscribe {:transport (capturing-transport sent)
+                                                    :id "1" :session "s"})]
+      (try
+        (tap> (map #(/ 1 %) [0]))
+        (tap> :after)
+        (is (wait-for #(= 2 (count (keep :cider/tap-value @sent)))))
+        (let [[unprintable after] (keep :cider/tap-value @sent)]
+          (is (= "clojure.lang.LazySeq" (:type unprintable)))
+          (is (= "#<clojure.lang.LazySeq>" (:summary unprintable)))
+          (is (= ":after" (:summary after))))
+        (finally
+          (tap-unsubscribe {:subscription id}))))))
