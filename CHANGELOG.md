@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+## 0.65.0 (2026-12-11)
+
 - [#1094](https://github.com/clojure-emacs/cider-nrepl/pull/1094): Have `cider/ns-path` find a namespace that isn't on the classpath by the file of its vars, and leave `:path` and `:url` out when it can't find the file, where it returned empty strings.
 - [#1076](https://github.com/clojure-emacs/cider-nrepl/issues/1076): Keep a tapped value once however many clients are subscribed, and let the kept values go with the last subscription.
 - [#1075](https://github.com/clojure-emacs/cider-nrepl/issues/1075): Keep a tap subscription going after a tapped value that can't be printed, and summarize such a value by its type.
@@ -13,13 +15,7 @@
 - [#1074](https://github.com/clojure-emacs/cider-nrepl/issues/1074): Unsubscribe the session in `cider/out-unsubscribe`, which left it subscribed and failed to send its reply.
 - [#1082](https://github.com/clojure-emacs/cider-nrepl/issues/1082): Stop describing the `cider/debug-middleware` op, which nothing handled.
 - [#1081](https://github.com/clojure-emacs/cider-nrepl/issues/1081): Reply to `cider/get-state`, with the `state` and `done` statuses, where it worked the state out and sent nothing.
-
-## 0.65.0-alpha3 (2026-12-09)
-
 - [#1097](https://github.com/clojure-emacs/cider-nrepl/pull/1097): Bump `orchard` to [0.50.0](https://github.com/clojure-emacs/orchard/blob/v0.50.0/CHANGELOG.md) (eldoc reports Java fields as variables, and picked tests run without their namespace's `test-ns-hook`), and remove the deprecated `cider.nrepl.middleware.test/current-report`, which orchard no longer has.
-
-## 0.65.0-alpha2 (2026-12-09)
-
 - [#1093](https://github.com/clojure-emacs/cider-nrepl/pull/1093): Have `cider/who-implements` return the methods of a multimethod as `:impls`, with the location of their `defmethod`s.
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Name the namespaces the `cider.clj-reload` ops unloaded and loaded, as `:unloaded` and `:loaded`, and the one that failed to load, as `:error-ns`, where they only said how many.
 - [#1095](https://github.com/clojure-emacs/cider-nrepl/pull/1095): Reload what was edited before the first `cider.clj-reload/reload` as well, where clj-reload only noted the changes made after it.
@@ -28,9 +24,6 @@
 - [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Keep a `cider/refresh-clear` that arrives while a refresh runs for the next refresh, where the running one dropped it as it finished.
 - [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Add the `cider/reload` op, which reloads with clj-reload or, with `tool` set to `tools.namespace`, with tools.namespace, takes `all` and `clear` as options and answers alike for both, and deprecate the `cider/refresh` and `cider.clj-reload` ops in its favor.
 - [#1096](https://github.com/clojure-emacs/cider-nrepl/pull/1096): Take `clear` in the deprecated reload and refresh ops too, which forgets what's loaded and loads it anew in the one request, after the `before` function ran, where a client had to send the clear op first.
-
-## 0.65.0-alpha1 (2026-12-04)
-
 - [#1086](https://github.com/clojure-emacs/cider-nrepl/pull/1086): Fix `cider/complete` failing with a bencode error when asked for the `private` or `deprecated` metadata of a candidate that has the flag set, or for any boolean metadata of a ClojureScript var; a flag that is set goes out as the string `"true"` and one that isn't is left out.
 - [#1083](https://github.com/clojure-emacs/cider-nrepl/pull/1083): Have `cider/inspect-last-exception` inspect the exception whose stacktrace the client was sent last, be it a test's error, the debugger's, or the error of a failed op or reload, where it inspected the last one `cider/analyze-last-stacktrace` analyzed.
 - [#1084](https://github.com/clojure-emacs/cider-nrepl/pull/1084): Run all the tests of a namespace again in `cider/retest` after its fixture threw, minus those its `include` and `exclude` selectors leave out, where it ran nothing and dropped the error.
