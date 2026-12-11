@@ -230,26 +230,6 @@ Returns::
 
 
 
-=== `debug-middleware`
-
-Deprecated: use ``cider/debug-middleware`` instead. Debug a code form or fall back on regular eval.
-
-Required parameters::
-* `:code` Code to debug, there must be a #dbg or a #break reader macro in it, or nothing will happen.
-* `:file` File where the code is located.
-* `:id` A message id that will be responded to when a breakpoint is reached.
-* `:ns` Passed to "eval".
-* `:point` Position in the file where the provided code begins.
-
-
-Optional parameters::
-{blank}
-
-Returns::
-* `:status` "done" if the message will no longer be used, or "need-debug-input" during debugging sessions
-
-
-
 === `eldoc`
 
 Deprecated: use ``cider/eldoc`` instead. Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor.
@@ -1673,26 +1653,6 @@ Optional parameters::
 Returns::
 * `:list` The alist of (NAMESPACE . VARS) that are thought to be instrumented.
 * `:status` done
-
-
-
-=== `cider/debug-middleware`
-
-Debug a code form or fall back on regular eval.
-
-Required parameters::
-* `:code` Code to debug, there must be a #dbg or a #break reader macro in it, or nothing will happen.
-* `:file` File where the code is located.
-* `:id` A message id that will be responded to when a breakpoint is reached.
-* `:ns` Passed to "eval".
-* `:point` Position in the file where the provided code begins.
-
-
-Optional parameters::
-{blank}
-
-Returns::
-* `:status` "done" if the message will no longer be used, or "need-debug-input" during debugging sessions
 
 
 

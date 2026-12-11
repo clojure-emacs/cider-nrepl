@@ -241,15 +241,7 @@ Depending on the type of the return value of the evaluation this middleware may 
                "cider/debug-instrumented-defs"
                {:doc "Return an alist of definitions currently thought to be instrumented on each namespace. Due to Clojure's versatility, this could include false positives, but there will not be false negatives. Instrumentations inside protocols are not listed."
                 :returns {"status" "done"
-                          "list"   "The alist of (NAMESPACE . VARS) that are thought to be instrumented."}}
-               "cider/debug-middleware"
-               {:doc "Debug a code form or fall back on regular eval."
-                :requires {"id"    "A message id that will be responded to when a breakpoint is reached."
-                           "code"  "Code to debug, there must be a #dbg or a #break reader macro in it, or nothing will happen."
-                           "file"  "File where the code is located."
-                           "ns"    "Passed to \"eval\"."
-                           "point" "Position in the file where the provided code begins."}
-                :returns {"status" "\"done\" if the message will no longer be used, or \"need-debug-input\" during debugging sessions"}}})})
+                          "list"   "The alist of (NAMESPACE . VARS) that are thought to be instrumented."}}})})
 
 (def-wrapper wrap-enlighten cider.nrepl.middleware.enlighten/handle-enlighten
   :enlighten
