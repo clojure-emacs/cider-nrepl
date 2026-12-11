@@ -28,7 +28,7 @@ message* on the same request, after the `done` response:
 |===
 
 There's also an explicit `cider/get-state` op returning the same payload
-on demand.
+on demand, in one message whose `status` is both `state` and `done`.
 
 == The Namespace State
 

@@ -5,6 +5,7 @@
    [cider.nrepl.middleware :as mw]
    [cider.nrepl.middleware.util :as util]
    [cider.nrepl.middleware.util.cljs :as cljs]
+   [cider.nrepl.middleware.util.error-handling :refer [with-safe-transport]]
    [cider.nrepl.middleware.util.meta :as um]
    [clojure.java.io :as io]
    [clojure.string :as str]
@@ -340,10 +341,10 @@
 
 (defn handle-tracker [handler {:keys [op session] :as msg}]
   (cond
-    (= "cider/get-state" op) (calculate-changed-project-state-response msg)
-
     (mw/ops-that-can-eval op)
     (handler (assoc msg :transport (make-transport msg)))
 
     :else
-    (handler msg)))
+    ;; The reply goes out with `done` next to its `state` status.
+    (with-safe-transport handler msg
+      "cider/get-state" calculate-changed-project-state-response)))

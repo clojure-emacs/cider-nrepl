@@ -149,3 +149,14 @@
                                 :code "(alter-meta! #'cider.nrepl.middleware.track-state-test/fn-test-defn-fn assoc :deprecated true)"})))
      ;; Restore
      (alter-meta! #'cider.nrepl.middleware.track-state-test/fn-test-defn-fn dissoc :deprecated))))
+
+(deftest get-state-test
+  (session/session-fixture
+   (fn []
+     (testing "cider/get-state replies with the state and is done"
+       (is+ {:status #{"state" "done"}
+             :repl-type "clj"
+             :changed-namespaces {:cider.nrepl.middleware.track-state-test
+                                  {:interns #(> (count %) 10)}}}
+            (deref (future (session/message {:op "cider/get-state"}))
+                   10000 ::timeout))))))
