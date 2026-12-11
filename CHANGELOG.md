@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+## 0.65.1 (2026-12-11)
+
 - [#1099](https://github.com/clojure-emacs/cider-nrepl/pull/1099): Stop the evaluation when the debugger is quit, where it went on to the next breakpoint since 0.62.0.
 
 ## 0.65.0 (2026-12-11)
