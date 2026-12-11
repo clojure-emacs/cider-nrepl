@@ -6,7 +6,8 @@
    [clojure.test :refer :all])
   (:import
    [java.io PrintWriter StringWriter]
-   [java.util.concurrent ThreadPoolExecutor]))
+   [java.util.concurrent ThreadPoolExecutor]
+   [nrepl.transport Transport]))
 
 (defn random-str []
   (->> #(format "%x" (rand-int 15))
@@ -32,6 +33,24 @@
       (is (not some-other-key)))
     (o/unsubscribe-session (:id the-meta))
     (is (empty? @o/tracked-sessions-map))))
+
+(deftest unsubscribe-op-test
+  (testing "cider/out-unsubscribe unsubscribes the session of the message"
+    (with-redefs [o/tracked-sessions-map (atom {})]
+      (let [replies (atom [])
+            transport (reify Transport
+                        (recv [_] nil)
+                        (recv [_ _] nil)
+                        (send [this reply] (swap! replies conj reply) this))
+            msg (assoc msg :transport transport)]
+        (o/handle-out identity (assoc msg :op "cider/out-subscribe"))
+        (is (= [(:id the-meta)] (keys @o/tracked-sessions-map)))
+        (o/handle-out identity (assoc msg :op "cider/out-unsubscribe"))
+        (is (empty? @o/tracked-sessions-map))
+        (is (= [{:out-subscribe (:id the-meta)}
+                {:out-unsubscribe (:id the-meta)}]
+               (map #(select-keys % [:out-subscribe :out-unsubscribe])
+                    @replies)))))))
 
 (deftest original-output-test
   (testing "The mapping is computed once; not doing so would defeat is point and create issues."
