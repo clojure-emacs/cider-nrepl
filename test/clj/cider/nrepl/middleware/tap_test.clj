@@ -85,3 +85,29 @@
           (is (= ":after" (:summary after))))
         (finally
           (tap-unsubscribe {:subscription id}))))))
+
+(deftest tap-retention-test
+  (let [sent-1 (atom [])
+        sent-2 (atom [])
+        subscribe #(:cider/tap-subscribe
+                    (tap-subscribe {:transport (capturing-transport %)
+                                    :id "1" :session "s"}))
+        id-1 (subscribe sent-1)
+        id-2 (subscribe sent-2)
+        retained #(:vals @@#'cider.nrepl.middleware.tap/retained)]
+    (try
+      (tap> {:kept :once})
+      (is (wait-for #(and (seq (keep :cider/tap-value @sent-1))
+                          (seq (keep :cider/tap-value @sent-2)))))
+      (testing "a value is retained once, whoever is subscribed"
+        (is (= 1 (count (filter #{{:kept :once}} (vals (retained))))))
+        (is (= (:idx (first (keep :cider/tap-value @sent-1)))
+               (:idx (first (keep :cider/tap-value @sent-2))))))
+      (testing "the values stay while a subscription is left"
+        (tap-unsubscribe {:subscription id-1})
+        (is (seq (retained))))
+      (finally
+        (tap-unsubscribe {:subscription id-1})
+        (tap-unsubscribe {:subscription id-2})))
+    (testing "the values go with the last subscription"
+      (is (empty? (retained))))))
