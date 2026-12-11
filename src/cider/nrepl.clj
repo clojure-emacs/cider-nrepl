@@ -1004,7 +1004,7 @@ You can also request to compute the info directly by requesting the \"cider/get-
    :expects (cljs/maybe-add-piggieback mw/ops-that-can-eval)
    :handles {"cider/get-state"
              {:doc "Return the current REPL state: its type and any namespaces changed since the last notification."
-              :returns {"status" "done"
+              :returns {"status" "\"state\" and \"done\""
                         "repl-type" "`:clj` or `:cljs`."
                         "changed-namespaces" "A map of namespaces to `{:aliases ,,, :interns ,,,}`"}}}})
 
