@@ -40,6 +40,15 @@
       [:a-puff-of-smoke-test :a-smokey-test]
       [:a-puff-of-smoke-test :a-smokey-test :yet-an-other-test])))
 
+(deftest locations-test
+  (testing "the report says where the test vars that ran are defined"
+    (is+ {:locations {:cider.nrepl.middleware.test-filter-tests
+                      {:a-smokey-test {:file #"cider/nrepl/middleware/test_filter_tests\.clj$"
+                                       :line pos-int?}}}}
+         (session/message {:op "cider/test"
+                           :ns "cider.nrepl.middleware.test-filter-tests"
+                           :tests ["a-smokey-test"]}))))
+
 (defn- message-within
   "Like `session/message`, or ::timeout when no `done` comes within 10 seconds."
   [msg]
