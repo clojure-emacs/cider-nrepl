@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1101](https://github.com/clojure-emacs/cider-nrepl/pull/1101): Have `cider/test` take a `var-query`, and run the tests of the project when given neither that nor `ns`, so it does what `cider/test-var-query` and `cider/test-all` do; those two are deprecated.
+
 - [#1100](https://github.com/clojure-emacs/cider-nrepl/pull/1100): Bump `orchard` to [0.51.0](https://github.com/clojure-emacs/orchard/blob/v0.51.0/CHANGELOG.md), so the test ops say where each test var that ran is defined, as `locations` in the report.
 
 ## 0.65.1 (2026-12-11)

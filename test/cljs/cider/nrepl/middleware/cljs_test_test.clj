@@ -36,6 +36,16 @@
     (testing "testing context is captured"
       (is (= "a passing assertion" (:context (first (:passing-test ns-results))))))))
 
+(deftest cljs-one-test-op-test
+  (require-sample!)
+  (testing "cider/test takes a var query"
+    (let [{:keys [summary results]}
+          (session/message {:op "cider/test"
+                            :var-query {:exactly [(str sample-ns "/passing-test")]}})]
+      (is (= 1 (:test summary)))
+      (is (= #{:passing-test}
+             (set (keys (:cider.nrepl.sample-cljs-test-ns results))))))))
+
 (deftest cljs-test-at-point-test
   (require-sample!)
   (let [{:keys [summary results]}

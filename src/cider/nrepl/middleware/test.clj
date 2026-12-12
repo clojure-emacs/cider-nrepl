@@ -173,22 +173,27 @@
        (reset! results (:results report))
        (respond-to msg (util/transform-value report))))))
 
+(defn- requested-var-query
+  "The var query `msg` asks to run: its `var-query`, or else the one its other
+  params stand for. Those are the tests of the namespace `ns`, the ones named
+  in `tests` when there are some, and without `ns` the tests of the project."
+  [{:keys [var-query ns tests include exclude load?]}]
+  (or var-query
+      (merge {:include-meta-key include
+              :exclude-meta-key exclude}
+             (if ns
+               (cond-> {:ns-query {:exactly [ns]}}
+                 (seq tests) (assoc :exactly (map #(str ns "/" %) tests)))
+               {:ns-query {:project? true
+                           :load-project-ns? load?}}))))
+
 (defn handle-test-op
-  [{:keys [ns tests include exclude] :as msg}]
-  (handle-test-var-query-op
-   (merge msg {:var-query (cond-> {:ns-query {:exactly [ns]}
-                                   :include-meta-key include
-                                   :exclude-meta-key exclude}
-                            ;; Without tests, the whole namespace.
-                            (seq tests) (assoc :exactly (map #(str ns "/" %) tests)))})))
+  [msg]
+  (handle-test-var-query-op (assoc msg :var-query (requested-var-query msg))))
 
 (defn handle-test-all-op
-  [{:keys [load? include exclude] :as msg}]
-  (handle-test-var-query-op
-   (merge msg {:var-query {:ns-query {:project? true
-                                      :load-project-ns? load?}
-                           :include-meta-key include
-                           :exclude-meta-key exclude}})))
+  [msg]
+  (handle-test-op (dissoc msg :var-query :ns)))
 
 (defn- test-names
   "The names of the tests `var-query` finds, a query as the client sends it."
@@ -259,11 +264,9 @@
     ;; Handled by the ClojureScript path.
     nil
     (case (:op msg)
-      ;; (NOTE: deprecated)
       ("cider/test" "test")         (handle-test-op msg)
-      ;; (NOTE: deprecated)
+      ;; (NOTE: the next two are deprecated, `cider/test` does what they do)
       ("cider/test-all" "test-all") (handle-test-all-op msg)
-
       ("cider/test-var-query" "test-var-query")   (handle-test-var-query-op msg)
       ("cider/test-stacktrace" "test-stacktrace") (handle-stacktrace-op msg)
       ("cider/retest" "retest")                   (handle-retest-op msg)

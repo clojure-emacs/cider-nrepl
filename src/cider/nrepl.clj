@@ -910,14 +910,15 @@ stack frame of the most recent exception."
    :requires #{#'session #'wrap-print}
    :handles (merge
              (with-deprecated-aliases
-               {"cider/test-var-query"
-                {:doc "Run tests specified by the `var-query` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
-                 :requires {"var-query" "A search query specifying the test vars to execute. See Orchard's var query documentation for more details."}
-                 :optional test-run-optional-doc
-                 :returns test-run-return-doc}
-                "cider/test-all"
-                {:doc "Run all tests in the project. If `load?` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
-                 :optional test-run-optional-doc
+               {"cider/test"
+                {:doc "Run tests and return results. What runs is the `var-query`, or else the tests of the namespace `ns`, or without either the tests of the project. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
+                 :optional (merge test-run-optional-doc
+                                  {"var-query" "A search query specifying the test vars to execute. See Orchard's var query documentation for more details. With one, `ns`, `tests`, `include`, `exclude` and `load?` are ignored."
+                                   "ns" "The namespace to run the tests of."
+                                   "tests" "The names of the tests of `ns` to run. All of them, if empty."
+                                   "include" "The metadata keys a test has to carry one of to run."
+                                   "exclude" "The metadata keys that keep a test from running."
+                                   "load?" "Without `ns` and `var-query`: if truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run."})
                  :returns test-run-return-doc}
                 "cider/test-stacktrace"
                 {:doc "Return exception cause and stack frame info for an erring test via the `stacktrace` middleware. The error to be retrieved is referenced by namespace, var name, and assertion index within the var. Its exception becomes the one `cider/inspect-last-exception` inspects."
@@ -933,16 +934,19 @@ stack frame of the most recent exception."
                                   {"include" "The metadata keys a test has to carry one of to run again with the rest of such a namespace."
                                    "exclude" "The metadata keys that keep a test from running again with the rest of such a namespace."})
                  :returns test-run-return-doc}})
-             ;; `cider/test` is deprecated in favour of a *different* op
-             ;; (`cider/test-var-query`), so it keeps its bespoke notice.
-             {"cider/test"
-              {:doc "[DEPRECATED - use `cider/test-var-query` instead] Run tests in the specified namespace and return results. This accepts a set of `tests` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
-               :optional test-run-optional-doc
-               :returns test-run-return-doc}
-              "test"
-              {:doc "[DEPRECATED - use `cider/test-var-query` instead] Run tests in the specified namespace and return results. This accepts a set of `tests` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
-               :optional test-run-optional-doc
-               :returns test-run-return-doc}})})
+             ;; These two are deprecated in favour of a *different* op
+             ;; (`cider/test`), so they keep a bespoke notice.
+             (let [test-var-query {:doc "[DEPRECATED - use `cider/test` instead] Run tests specified by the `var-query` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
+                                   :requires {"var-query" "A search query specifying the test vars to execute. See Orchard's var query documentation for more details."}
+                                   :optional test-run-optional-doc
+                                   :returns test-run-return-doc}
+                   test-all {:doc "[DEPRECATED - use `cider/test` instead] Run all tests in the project. If `load?` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests."
+                             :optional test-run-optional-doc
+                             :returns test-run-return-doc}]
+               {"cider/test-var-query" test-var-query
+                "test-var-query" test-var-query
+                "cider/test-all" test-all
+                "test-all" test-all}))})
 
 (def-wrapper wrap-trace cider.nrepl.middleware.trace/handle-trace
   {:clojure-only? true

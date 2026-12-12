@@ -6,11 +6,11 @@ reporting UIs without parsing printed output.
 
 == Running Tests
 
-The primary op is `cider/test-var-query`. It takes a `var-query` map
-describing which vars to run:
+The op is `cider/test`. It takes a `var-query` map describing which vars
+to run:
 
 ----
-{"op"        "cider/test-var-query"
+{"op"        "cider/test"
  "var-query" {"ns-query" {"exactly" ["my.app.core-test"]}}}
 ----
 
@@ -18,18 +18,24 @@ Useful `var-query` shapes:
 
 * `{:ns-query {:exactly [ns1 ns2]}}` - all tests in the given namespaces;
 * `{:ns-query {:project? true, :load-project-ns? true}}` - all project
-  tests (this is what `cider/test-all` builds internally);
+  tests;
 * `{:exactly ["my.app.core-test/my-test"]}` - specific test vars;
 * `:include-meta-key` / `:exclude-meta-key` - select by var metadata (e.g.
   `^:integration`).
 
 An optional `fail-fast "true"` stops the run at the first failure or error.
 
-Two convenience ops build the query for you: `cider/test-all` (all project
-tests, with optional `include`/`exclude` metadata filters and `load?`) and
-`cider/retest` (re-run everything that failed or errored in the previous
-run, using state cached on the server). The older `cider/test` op (per-ns
-with `tests` list) is deprecated in favor of `cider/test-var-query`.
+A request without a `var-query` gets one built from its other params: `ns`
+runs the tests of that namespace (only those named in `tests`, when there
+are some), and without `ns` all project tests run, loading the project's
+namespaces first when `load?` is set. Either way `include` and `exclude`
+select by var metadata.
+
+`cider/retest` re-runs everything that failed or errored in the previous
+run, using state cached on the server.
+
+The older `cider/test-var-query` and `cider/test-all` ops still work and are
+deprecated: `cider/test` does what both did.
 
 If a namespace in the query doesn't exist, the response has status
 `namespace-not-found`.

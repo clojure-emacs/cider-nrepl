@@ -178,6 +178,26 @@
          (:results (session/message {:op "cider/test"
                                      :ns "cider.nrepl.middleware.test-filter-tests"})))))
 
+(deftest one-test-op-test
+  (testing "a var query, which the other params don't narrow down"
+    (is+ {:cider.nrepl.middleware.test-filter-tests {:a-puff-of-smoke-test some?}}
+         (:results (session/message {:op "cider/test"
+                                     :ns "cider.nrepl.middleware.no-such-tests"
+                                     :var-query {:ns-query {:exactly ["cider.nrepl.middleware.test-filter-tests"]}
+                                                 :include-meta-key ["smoke"]
+                                                 :exclude-meta-key ["integration"]}}))))
+
+  (testing "neither a var query nor a namespace is the tests of the project"
+    (is+ {:cider.nrepl.middleware.test-filter-tests {:a-puff-of-smoke-test some?}}
+         (:results (session/message {:op "cider/test"
+                                     :load? "true"
+                                     :include ["smoke"]
+                                     :exclude ["integration"]}))))
+
+  (testing "a rerun after it has nothing to run, as nothing failed"
+    (is+ {:summary {:test 0}}
+         (session/message {:op "cider/retest"}))))
+
 (deftest only-smoke-test-run-test
   (testing "only test marked as smoke is run when test-var-query is used"
     (is+ {:cider.nrepl.middleware.test-filter-tests {:a-puff-of-smoke-test some?}}

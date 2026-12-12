@@ -1229,13 +1229,19 @@ Returns::
 
 === `test`
 
-[DEPRECATED - use ``cider/test-var-query`` instead] Run tests in the specified namespace and return results. This accepts a set of ``tests`` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Deprecated: use ``cider/test`` instead. Run tests and return results. What runs is the ``var-query``, or else the tests of the namespace ``ns``, or without either the tests of the project. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running.
+* `:include` The metadata keys a test has to carry one of to run.
+* `:load?` Without ``ns`` and ``var-query``: if truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run.
+* `:ns` The namespace to run the tests of.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
+* `:tests` The names of the tests of ``ns`` to run. All of them, if empty.
+* `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details. With one, ``ns``, ``tests``, ``include``, ``exclude`` and ``load?`` are ignored.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.
 * `:nrepl.middleware.print/options` A map of options to pass to the printing function. Defaults to ``nil``.
@@ -1263,7 +1269,7 @@ Returns::
 
 === `test-all`
 
-Deprecated: use ``cider/test-all`` instead. Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
@@ -1334,7 +1340,7 @@ Returns::
 
 === `test-var-query`
 
-Deprecated: use ``cider/test-var-query`` instead. Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 * `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details.
@@ -3187,13 +3193,19 @@ Returns::
 
 === `cider/test`
 
-[DEPRECATED - use ``cider/test-var-query`` instead] Run tests in the specified namespace and return results. This accepts a set of ``tests`` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Run tests and return results. What runs is the ``var-query``, or else the tests of the namespace ``ns``, or without either the tests of the project. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running.
+* `:include` The metadata keys a test has to carry one of to run.
+* `:load?` Without ``ns`` and ``var-query``: if truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run.
+* `:ns` The namespace to run the tests of.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
+* `:tests` The names of the tests of ``ns`` to run. All of them, if empty.
+* `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details. With one, ``ns``, ``tests``, ``include``, ``exclude`` and ``load?`` are ignored.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.
 * `:nrepl.middleware.print/options` A map of options to pass to the printing function. Defaults to ``nil``.
@@ -3221,7 +3233,7 @@ Returns::
 
 === `cider/test-all`
 
-Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
@@ -3292,7 +3304,7 @@ Returns::
 
 === `cider/test-var-query`
 
-Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 * `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details.
