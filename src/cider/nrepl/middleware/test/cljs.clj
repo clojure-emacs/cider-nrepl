@@ -42,16 +42,12 @@
   every loaded test namespace), `:nss` (namespace symbols to run), and `:vars`
   (a set of fully-qualified var symbols to filter the report to, or nil for all)."
   [{:keys [op ns tests var-query]}]
-  (case op
-    ("cider/test-all" "test-all")
+  (cond
+    (#{"cider/test-all" "test-all"} op)
     {:all? true}
 
-    ("cider/test" "test")
-    {:nss (when ns [(misc/as-sym ns)])
-     :vars (when (seq tests)
-             (set (map #(misc/as-sym (str ns "/" %)) tests)))}
-
-    ;; cider/test-var-query
+    ;; `cider/test-var-query` has a query even when it's sent without one.
+    (or var-query (#{"cider/test-var-query" "test-var-query"} op))
     (let [{:keys [ns-query exactly]} var-query]
       (if (:project? ns-query)
         {:all? true}
@@ -59,7 +55,16 @@
           {:nss (or (seq (map misc/as-sym (:exactly ns-query)))
                     ;; Fall back to the namespaces of the requested vars.
                     (distinct (map (comp symbol namespace) vars)))
-           :vars vars})))))
+           :vars vars})))
+
+    ns
+    {:nss [(misc/as-sym ns)]
+     :vars (when (seq tests)
+             (set (map #(misc/as-sym (str ns "/" %)) tests)))}
+
+    ;; `cider/test` with nothing to narrow it down
+    :else
+    {:all? true}))
 
 ;;; ## Running the tests
 

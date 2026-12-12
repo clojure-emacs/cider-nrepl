@@ -1112,6 +1112,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -1228,13 +1229,19 @@ Returns::
 
 === `test`
 
-[DEPRECATED - use ``cider/test-var-query`` instead] Run tests in the specified namespace and return results. This accepts a set of ``tests`` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Deprecated: use ``cider/test`` instead. Run tests and return results. What runs is the ``var-query``, or else the tests of the namespace ``ns``, or without either the tests of the project. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running.
+* `:include` The metadata keys a test has to carry one of to run.
+* `:load?` Without ``ns`` and ``var-query``: if truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run.
+* `:ns` The namespace to run the tests of.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
+* `:tests` The names of the tests of ``ns`` to run. All of them, if empty.
+* `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details. With one, ``ns``, ``tests``, ``include``, ``exclude`` and ``load?`` are ignored.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.
 * `:nrepl.middleware.print/options` A map of options to pass to the printing function. Defaults to ``nil``.
@@ -1248,6 +1255,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -1261,7 +1269,7 @@ Returns::
 
 === `test-all`
 
-Deprecated: use ``cider/test-all`` instead. Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
@@ -1281,6 +1289,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -1331,7 +1340,7 @@ Returns::
 
 === `test-var-query`
 
-Deprecated: use ``cider/test-var-query`` instead. Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 * `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details.
@@ -1352,6 +1361,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -3017,6 +3027,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -3182,13 +3193,19 @@ Returns::
 
 === `cider/test`
 
-[DEPRECATED - use ``cider/test-var-query`` instead] Run tests in the specified namespace and return results. This accepts a set of ``tests`` to be run; if nil, runs all tests. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+Run tests and return results. What runs is the ``var-query``, or else the tests of the namespace ``ns``, or without either the tests of the project. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
 
 Optional parameters::
+* `:exclude` The metadata keys that keep a test from running.
+* `:include` The metadata keys a test has to carry one of to run.
+* `:load?` Without ``ns`` and ``var-query``: if truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run.
+* `:ns` The namespace to run the tests of.
 * `:stream` If equals to the string "true", progress is sent as ``test-event`` messages while the tests run, ahead of the final report.
+* `:tests` The names of the tests of ``ns`` to run. All of them, if empty.
+* `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details. With one, ``ns``, ``tests``, ``include``, ``exclude`` and ``load?`` are ignored.
 * `:nrepl.middleware.print/buffer-size` The size of the buffer to use when streaming results. Defaults to 1024.
 * `:nrepl.middleware.print/keys` A seq of the keys in the response whose values should be printed.
 * `:nrepl.middleware.print/options` A map of options to pass to the printing function. Defaults to ``nil``.
@@ -3202,6 +3219,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -3215,7 +3233,7 @@ Returns::
 
 === `cider/test-all`
 
-Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run all tests in the project. If ``load?`` is truthy, all project namespaces are loaded; otherwise, only tests in presently loaded namespaces are run. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 {blank}
@@ -3235,6 +3253,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
@@ -3285,7 +3304,7 @@ Returns::
 
 === `cider/test-var-query`
 
-Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
+[DEPRECATED - use ``cider/test`` instead] Run tests specified by the ``var-query`` and return results. Results are cached for exception retrieval and to enable re-running of failed/erring tests.
 
 Required parameters::
 * `:var-query` A search query specifying the test vars to execute. See Orchard's var query documentation for more details.
@@ -3306,6 +3325,7 @@ Returns::
 * `:err` What the tests print to ``\*err*``, as they run (on nREPL 1.3 and later).
 * `:fail-fast` If equals to the string "true", the tests will be considered complete after the first test has failed or errored.
 * `:gen-input` The minimal failing input found by a ``test.check`` property test, when a generative test fails.
+* `:locations` Where each test var that ran is defined, also the ones that passed: ``{<ns keyword> {<var keyword> {:file <string> :line <int>}}}``. A var without a known location is left out.
 * `:ns-elapsed-time` a report of the elapsed time spent running each namespace. The structure is ``:ns-elapsed-time {<ns as keyword> {:ms <integer> :humanized <string>}}``.
 * `:out` What the tests print to ``\*out*``, as they run (on nREPL 1.3 and later).
 * `:results` A map of test results keyed by namespace and var name: ``{<ns keyword> {<var keyword> [<assertion> ...]}}``. Each assertion map contains: ``:type`` (pass/fail/error), ``:ns``, ``:var``, ``:index`` (0-based assertion index within the var), ``:context`` (testing context string or nil), ``:message``, ``:file``, ``:line``. For ``:fail``: ``:expected`` and ``:actual`` (pretty-printed strings), and optionally ``:diffs`` and ``:gen-input``. For ``:error``: ``:error`` (the exception) and ``:line``. Each assertion may also include ``:elapsed-time {:ms <integer> :humanized <string>}`` when it is the only assertion in its var.
