@@ -23,6 +23,11 @@
   "Is Java sources files available on the classpath?"
   (boolean (orchard.java.source-files/class->source-file-url Thread)))
 
+(def argnames?
+  "Are the names of the parameters of Java methods known? They're parsed out
+  of the sources, which takes JDK 11."
+  (and jdk-sources-present? (>= misc/java-api-version 11)))
+
 (deftest format-response-test
   (is+ {"javadoc" #"^(https?|file|jar|zip):"} ; resolved either locally or online
        (-> (info/info {:class "java.lang.Object" :member "toString"})
@@ -266,6 +271,68 @@
            (session/message {:op "cider/info" :sym "map" :ns "cider.nrepl.middleware.info-test"}))
       (is+ {:see-also matchers/absent} (session/message {:op "cider/info" :sym "xyz" :ns "cider.nrepl.middleware.info-test"}))
       (is+ {:see-also matchers/absent} (session/message {:op "cider/info" :sym "xyz"}))))
+
+  (testing "info op with the eldoc view"
+    (testing "clojure function"
+      (is+ {:status #{"done"}
+            :ns "clojure.core"
+            :name "+"
+            :kind "function"
+            :arglists [[] ["x"] ["x" "y"] ["x" "y" "&" "more"]]
+            :doc string?
+            :arglists-str matchers/absent}
+           (session/message {:op "cider/info" :sym "+" :ns "user" :view "eldoc"})))
+
+    (testing "special form, without its name in the arglists"
+      (is+ {:name "try"
+            :kind "special-form"
+            :arglists [["expr*" "catch-clause*" "finally-clause?"]]}
+           (session/message {:op "cider/info" :sym "try" :ns "user" :view "eldoc"})))
+
+    (testing "variable"
+      (is+ {:kind "variable"
+            :arglists matchers/absent
+            :doc "This is a test var used to check eldoc returned for a variable."}
+           (session/message {:op "cider/info" :sym "some-test-var" :ns "cider.test-ns.first-test-ns" :view "eldoc"})))
+
+    (testing "static method, with the types of its arguments"
+      (is+ {:class "java.lang.Integer"
+            :name "parseInt"
+            :kind "static-method"
+            ;; Without the sources of the JDK the arguments are named by
+            ;; their types, and have no types next to them.
+            :arglists (matchers/prefix (if argnames? [["s"] ["s" "radix"]] [["String"] ["String" "int"]]))
+            :argtypes (matchers/prefix (if argnames? [["String"] ["String" "int"]] [[""] ["" ""]]))}
+           (session/message {:op "cider/info" :sym "Integer/parseInt" :ns "user" :view "eldoc"})))
+
+    (testing "static field"
+      (is+ {:class "java.lang.Integer"
+            :name "MAX_VALUE"
+            :kind "static-field"
+            :arglists matchers/absent}
+           (session/message {:op "cider/info" :sym "Integer/MAX_VALUE" :ns "user" :view "eldoc"})))
+
+    (testing "method of more than one class"
+      (is+ {:classes (matchers/embeds ["java.lang.String"])
+            :class matchers/absent
+            :name "length"
+            :kind "method"
+            :arglists [["this"]]}
+           (session/message {:op "cider/info" :sym ".length" :ns "user" :view "eldoc"})))
+
+    (testing "class, and its constructors for `Classname.`"
+      (is+ {:class "java.lang.String" :name "String" :kind "class"}
+           (session/message {:op "cider/info" :sym "String" :ns "user" :view "eldoc"}))
+      (is+ {:class "java.lang.String"
+            :name "String"
+            :kind "constructor"
+            :arglists (matchers/prefix (if argnames? [[] ["original"]] [[]]))
+            :argtypes (matchers/prefix (if argnames? [[] ["String"]] [[]]))}
+           (session/message {:op "cider/info" :sym "String." :ns "user" :view "eldoc"})))
+
+    (testing "no-info for what isn't known"
+      (is+ {:status #{"no-info" "done"}}
+           (session/message {:op "cider/info" :sym "no-such-thing" :ns "user" :view "eldoc"}))))
 
   (testing "eldoc op"
     (testing "clojure function"

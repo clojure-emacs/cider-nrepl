@@ -362,7 +362,7 @@ Returns::
 
 === `info`
 
-Deprecated: use ``cider/info`` instead. Return a map of information about the specified symbol.
+Deprecated: use ``cider/info`` instead. Return a map of information about the specified symbol: all there is to know of it, or with a ``view`` what that view is of.
 
 Required parameters::
 {blank}
@@ -379,15 +379,19 @@ making the results more accurate (and less numerous).
 * `:var-meta-allowlist` The metadata keys from vars to be returned. Currently only affects ``:clj``.
 Defaults to the value of ``orchard.meta/var-meta-allowlist``.
 If specified, the value will be concatenated to that of ``orchard.meta/var-meta-allowlist``.
+* `:view` What to return of the symbol's info instead of all of it. With "eldoc", what an editor shows while a call is typed: ``name``, ``kind``, ``ns`` or ``class`` (``classes`` for a Java member of more than one class), ``arglists``, ``argtypes``, ``doc`` and the doc fragments.
 
 
 Returns::
 * `:added` The Clojure version when the var was added, if available.
 * `:annotated-arglists` The argument lists annotated with parameter/return types, for Java members.
+* `:arglists` Only with the "eldoc" ``view``. A list of argument lists, the shortest first. Each argument list is a list of strings. Absent where there is nothing to call.
 * `:arglists-str` The argument list(s) as a formatted string, if applicable.
-* `:argtypes` The argument types of a Java method, as a list of class names.
+* `:arglists-types` The argument types of each overload of a Java method, as a list of lists of class names parallel to its arglists.
+* `:argtypes` The argument types of a Java method, as a list of class names. With the "eldoc" ``view``, the types of the arguments of each of the ``arglists``, as a list of strings parallel to it. An empty string stands for no type, as for ``this``.
 * `:candidates` A map of class names to member info, for ambiguous Java member lookups.
 * `:class` The Java class name, for Java members.
+* `:classes` Only with the "eldoc" ``view``, in place of ``class``. The names of the classes that have the Java member, where nothing tells which one is meant.
 * `:column` The column number where the symbol is defined.
 * `:doc` The docstring of the symbol, if available.
 * `:doc-block-tags-fragments` May be absent. Represent the 'param', 'returns' and 'throws' sections a Java doc comment. It's a vector of fragments, where fragment is a map with ``:type`` ('text' or 'html') and ``:content`` plain text or html markup, respectively
@@ -397,6 +401,7 @@ Returns::
 * `:file-url` A URL (file:// or http(s)://) to the symbol's source location, if resolvable.
 * `:forms-str` The forms for special forms, as a formatted string.
 * `:javadoc` URL to Javadoc documentation, for Java members.
+* `:kind` Only with the "eldoc" ``view``. What the symbol names: "function", "macro", "special-form", "variable", "namespace" or "class", and for Java members "method", "static-method", "field", "static-field" or "constructor".
 * `:line` The line number where the symbol is defined.
 * `:macro` "true" if the symbol is a macro.
 * `:member` The Java class member name, for Java members.
@@ -411,7 +416,7 @@ Returns::
 * `:spec` The spec definition, if a spec exists for the symbol.
 * `:special-form` "true" if the symbol is a special form.
 * `:static` "true" if the symbol is a static Java member.
-* `:status` done
+* `:status` "done", with "no-info" if the symbol isn't known
 * `:throws` The checked exceptions a Java method declares, as a list of class names.
 * `:type` The kind of symbol (e.g. function, macro, special-form, var, class).
 * `:url` URL to reference documentation, for special forms.
@@ -1817,7 +1822,7 @@ Returns::
 
 === `cider/info`
 
-Return a map of information about the specified symbol.
+Return a map of information about the specified symbol: all there is to know of it, or with a ``view`` what that view is of.
 
 Required parameters::
 {blank}
@@ -1834,15 +1839,19 @@ making the results more accurate (and less numerous).
 * `:var-meta-allowlist` The metadata keys from vars to be returned. Currently only affects ``:clj``.
 Defaults to the value of ``orchard.meta/var-meta-allowlist``.
 If specified, the value will be concatenated to that of ``orchard.meta/var-meta-allowlist``.
+* `:view` What to return of the symbol's info instead of all of it. With "eldoc", what an editor shows while a call is typed: ``name``, ``kind``, ``ns`` or ``class`` (``classes`` for a Java member of more than one class), ``arglists``, ``argtypes``, ``doc`` and the doc fragments.
 
 
 Returns::
 * `:added` The Clojure version when the var was added, if available.
 * `:annotated-arglists` The argument lists annotated with parameter/return types, for Java members.
+* `:arglists` Only with the "eldoc" ``view``. A list of argument lists, the shortest first. Each argument list is a list of strings. Absent where there is nothing to call.
 * `:arglists-str` The argument list(s) as a formatted string, if applicable.
-* `:argtypes` The argument types of a Java method, as a list of class names.
+* `:arglists-types` The argument types of each overload of a Java method, as a list of lists of class names parallel to its arglists.
+* `:argtypes` The argument types of a Java method, as a list of class names. With the "eldoc" ``view``, the types of the arguments of each of the ``arglists``, as a list of strings parallel to it. An empty string stands for no type, as for ``this``.
 * `:candidates` A map of class names to member info, for ambiguous Java member lookups.
 * `:class` The Java class name, for Java members.
+* `:classes` Only with the "eldoc" ``view``, in place of ``class``. The names of the classes that have the Java member, where nothing tells which one is meant.
 * `:column` The column number where the symbol is defined.
 * `:doc` The docstring of the symbol, if available.
 * `:doc-block-tags-fragments` May be absent. Represent the 'param', 'returns' and 'throws' sections a Java doc comment. It's a vector of fragments, where fragment is a map with ``:type`` ('text' or 'html') and ``:content`` plain text or html markup, respectively
@@ -1852,6 +1861,7 @@ Returns::
 * `:file-url` A URL (file:// or http(s)://) to the symbol's source location, if resolvable.
 * `:forms-str` The forms for special forms, as a formatted string.
 * `:javadoc` URL to Javadoc documentation, for Java members.
+* `:kind` Only with the "eldoc" ``view``. What the symbol names: "function", "macro", "special-form", "variable", "namespace" or "class", and for Java members "method", "static-method", "field", "static-field" or "constructor".
 * `:line` The line number where the symbol is defined.
 * `:macro` "true" if the symbol is a macro.
 * `:member` The Java class member name, for Java members.
@@ -1866,7 +1876,7 @@ Returns::
 * `:spec` The spec definition, if a spec exists for the symbol.
 * `:special-form` "true" if the symbol is a special form.
 * `:static` "true" if the symbol is a static Java member.
-* `:status` done
+* `:status` "done", with "no-info" if the symbol isn't known
 * `:throws` The checked exceptions a Java method declares, as a list of class names.
 * `:type` The kind of symbol (e.g. function, macro, special-form, var, class).
 * `:url` URL to reference documentation, for special forms.

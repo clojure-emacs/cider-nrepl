@@ -146,19 +146,37 @@
         (and ns sym) (info/info* info-params)
         :else nil))))
 
+(defn- with-doc-fragments
+  "Add to `reply` what `info` has of a Java doc comment."
+  [reply {:keys [doc-first-sentence-fragments doc-fragments doc-block-tags-fragments]}]
+  (cond-> reply
+    (seq doc-fragments)                (assoc :doc-fragments doc-fragments)
+    (seq doc-first-sentence-fragments) (assoc :doc-first-sentence-fragments doc-first-sentence-fragments)
+    (seq doc-block-tags-fragments)     (assoc :doc-block-tags-fragments doc-block-tags-fragments)))
+
+(defn- eldoc-view
+  "What a client shows of `info` as eldoc, or nil without it. For
+  `Classname.` that's the constructors of the class, which are what it calls."
+  [{:keys [sym symbol]} info]
+  (when info
+    (let [sym (or sym symbol)
+          {:keys [class member]} info
+          info (or (when (and class (not member) (some-> sym (str/ends-with? ".")))
+                     (info/info-java class class))
+                   info)]
+      (with-doc-fragments (eldoc/signature info) info))))
+
 (defn info-reply
-  [msg]
-  (if-let [var-info (format-response (info msg))]
-    var-info
-    {:status :no-info}))
+  [{:keys [view] :as msg}]
+  (or (if (= "eldoc" view)
+        (eldoc-view msg (info msg))
+        (format-response (info msg)))
+      {:status :no-info}))
 
 (defn eldoc-reply
   [msg]
-  (if-let [{:keys [doc-first-sentence-fragments doc-fragments doc-block-tags-fragments] :as info} (info msg)]
-    (cond-> (eldoc/eldoc info)
-      (seq doc-fragments)                (assoc :doc-fragments doc-fragments)
-      (seq doc-first-sentence-fragments) (assoc :doc-first-sentence-fragments doc-first-sentence-fragments)
-      (seq doc-block-tags-fragments)     (assoc :doc-block-tags-fragments doc-block-tags-fragments))
+  (if-let [info (info msg)]
+    (with-doc-fragments (eldoc/eldoc info) info)
     {:status :no-eldoc}))
 
 (defn eldoc-datomic-query-reply

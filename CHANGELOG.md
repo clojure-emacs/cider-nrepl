@@ -13,6 +13,8 @@
 - [#1060](https://github.com/clojure-emacs/cider-nrepl/issues/1060): Leave `*1`, `*2` and `*3` as they were after a ClojureScript test run, where `*1` ended up holding the run's report.
 - [#1085](https://github.com/clojure-emacs/cider-nrepl/issues/1085): Throw at a breakpoint reached after its debugger client disconnected, as one reached before any client started the debugger does, where the evaluation waited forever; a client that starts the debugger meanwhile gets asked instead.
 - [#1079](https://github.com/clojure-emacs/cider-nrepl/issues/1079): Report the expected and actual values, and their diffs, for a failing `=` in tests compiled before the first test op too, by loading the `clojure.test` extensions when cider-nrepl loads.
+- [#1102](https://github.com/clojure-emacs/cider-nrepl/pull/1102): Have `cider/info` take a `view`, and with `"eldoc"` answer with what an editor shows of the symbol while a call is typed: its `kind`, which tells static members, fields and constructors apart, and its `arglists` as lists of strings, with the `argtypes` of the overloads of a Java method.
+- [#1102](https://github.com/clojure-emacs/cider-nrepl/pull/1102): Bump `orchard` to [0.53.0](https://github.com/clojure-emacs/orchard/blob/v0.53.0/CHANGELOG.md), which works that out.
 
 ## 0.66.0-alpha1 (2026-12-16)
 
