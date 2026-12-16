@@ -201,15 +201,29 @@ this map (identified by a key), and will `dissoc` it afterwards."}
   [locals]
   (mapv (partial mapv pr-short) locals))
 
+(defn- no-debugger!
+  "Throw the error of a breakpoint reached with no client to answer it."
+  []
+  (throw (Exception. "Debugger not initialized!")))
+
+(defn- send-to-debugger
+  "Send the response `r` on `msg`, the debugger message of a client. If its
+  transport is closed, `msg` stops being the debugger message, unless another
+  client has replaced it by then. Returns true if the response was sent."
+  [msg r]
+  (try
+    (apply respond-to msg r)
+    true
+    (catch java.net.SocketException _
+      (compare-and-set! debugger-message msg nil)
+      false)))
+
 (defn debugger-send
   "Send a response through debugger-message."
   [& r]
-  (when (not @debugger-message)
-    (throw (Exception. "Debugger not initialized!")))
-  (try
-    (apply respond-to @debugger-message r)
-    (catch java.net.SocketException _
-      (reset! debugger-message nil))))
+  (if-let [msg @debugger-message]
+    (send-to-debugger msg r)
+    (no-debugger!)))
 
 (defmacro try-if-let
   "Try binding `sym` to `val` end eval `success-expr` or `error-expr` on error.
@@ -237,20 +251,41 @@ this map (identified by a key), and will `dissoc` it afterwards."}
        ~error-expr
        ~success-expr)))
 
+(defn- await-debug-input
+  "Send `request` to the client and wait for it to deliver `input`.
+  A client that's gone answers nothing, so the wait keeps an eye on
+  `debugger-message`: once that's reset, as a send to a closed transport does,
+  this throws as a breakpoint without a debugger does, and once another client
+  has started the debugger, the request goes to that one."
+  [input request]
+  (loop []
+    (let [msg (or @debugger-message (no-debugger!))
+          answer (if (send-to-debugger msg [request])
+                   (loop []
+                     (let [answer (deref input 500 ::waiting)]
+                       (if (and (= ::waiting answer)
+                                (identical? msg @debugger-message))
+                         (recur)
+                         answer)))
+                   ::waiting)]
+      (if (= ::waiting answer)
+        (recur)
+        answer))))
+
 (defn- read-debug-input
   "Like `read`, but reply is sent through `debugger-message`."
   [dbg-state input-type prompt]
   (let [key (random-uuid-str)
-        input (promise)]
+        input (promise)
+        request (-> dbg-state
+                    (assoc :status :need-debug-input
+                           :key key
+                           :prompt prompt
+                           :input-type input-type)
+                    (update :locals locals-for-message))]
     (swap! promises assoc key input)
-    (debugger-send (-> dbg-state
-                       (assoc :status :need-debug-input
-                              :key key
-                              :prompt prompt
-                              :input-type input-type)
-                       (update :locals locals-for-message)))
     (binding [*ns* (find-ns (symbol (:original-ns dbg-state)))]
-      (try (read-string @input)
+      (try (read-string (await-debug-input input request))
            (finally (swap! promises dissoc key))))))
 
 (def ^:dynamic *tmp-locals*
@@ -812,11 +847,14 @@ this map (identified by a key), and will `dissoc` it afterwards."}
 (defn- initialize
   "Initialize the channel used for debug-input requests."
   [{:keys [:nrepl.middleware.print/options] :as msg}]
-  (when (map? @debugger-message)
-    (debugger-send :status :done))
-  ;; The above is just bureaucracy. The below is important.
   (reset! @#'print-options options)
-  (reset! debugger-message msg))
+  ;; The new message goes in before the old one is answered, so that a
+  ;; breakpoint waiting on the old client never sees the debugger without one.
+  (let [[old] (reset-vals! debugger-message msg)]
+    (when (map? old)
+      (try
+        (respond-to old :status :done)
+        (catch java.net.SocketException _)))))
 
 (defn- instrumented-defs-reply
   "Reply to `msg` with an alist of instrumented defs on the \"list\" entry."
