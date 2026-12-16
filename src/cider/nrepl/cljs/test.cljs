@@ -18,10 +18,26 @@
                  :results []
                  :summary {:ns 0 :var 0 :test 0 :pass 0 :fail 0 :error 0}}))
 
+(defn- keeping-repl-results
+  "Return `ret`, the value of one of the run's evals, and see that it doesn't
+  stay in `*1`. The REPL shifts `*1`, `*2` and `*3` as an eval ends, as it would
+  for one of the user's, so they're put back from a timer once this one is over,
+  unless something else has been evaluated by then."
+  [ret]
+  (when (exists? js/setTimeout)
+    (let [r1 *1, r2 *2, r3 *3]
+      (js/setTimeout (fn []
+                       (when (identical? ret *1)
+                         (set! *1 r1)
+                         (set! *2 r2)
+                         (set! *3 r3)))
+                     0)))
+  ret)
+
 (defn collect
   "Return the captured test state as EDN-safe data."
   []
-  @state)
+  (keeping-repl-results @state))
 
 (defn poll
   "Return the full captured state once the run has completed (`:end-run-tests`
@@ -29,9 +45,10 @@
   JVM side to await asynchronous (`cljs.test/async`) tests without blocking the
   runtime's event loop."
   []
-  (if (:done? @state)
-    @state
-    {:done? false}))
+  (keeping-repl-results
+   (if (:done? @state)
+     @state
+     {:done? false})))
 
 (defn- current-var []
   (first (:testing-vars (t/get-current-env))))
