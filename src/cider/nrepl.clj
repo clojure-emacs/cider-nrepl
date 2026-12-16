@@ -292,6 +292,7 @@ If specified, the value will be concatenated to that of `orchard.meta/var-meta-a
    "added"         "The Clojure version when the var was added, if available."
    "annotated-arglists" "The argument lists annotated with parameter/return types, for Java members."
    "argtypes"      "The argument types of a Java method, as a list of class names."
+   "arglists-types" "The argument types of each overload of a Java method, as a list of lists of class names parallel to its arglists."
    "class"         "The Java class name, for Java members."
    "column"        "The column number where the symbol is defined."
    "doc"           "The docstring of the symbol, if available."
@@ -329,14 +330,22 @@ If specified, the value will be concatenated to that of `orchard.meta/var-meta-a
    "docstring" "The docstring of the symbol, if available. May be absent."
    "status"    "done"})
 
+(def eldoc-view-returns
+  {"kind"     "Only with the \"eldoc\" `view`. What the symbol names: \"function\", \"macro\", \"special-form\", \"variable\", \"namespace\" or \"class\", and for Java members \"method\", \"static-method\", \"field\", \"static-field\" or \"constructor\"."
+   "arglists" "Only with the \"eldoc\" `view`. A list of argument lists, the shortest first. Each argument list is a list of strings. Absent where there is nothing to call."
+   "argtypes" "The argument types of a Java method, as a list of class names. With the \"eldoc\" `view`, the types of the arguments of each of the `arglists`, as a list of strings parallel to it. An empty string stands for no type, as for `this`."
+   "classes"  "Only with the \"eldoc\" `view`, in place of `class`. The names of the classes that have the Java member, where nothing tells which one is meant."
+   "status"   "\"done\", with \"no-info\" if the symbol isn't known"})
+
 (def-wrapper wrap-info cider.nrepl.middleware.info/handle-info
   {:requires (cljs/maybe-add-piggieback #{#'session})
    :handles (merge
              (with-deprecated-aliases
                {"cider/info"
-                {:doc "Return a map of information about the specified symbol."
-                 :optional info-params
-                 :returns (merge info-returns fragments-doc)}
+                {:doc "Return a map of information about the specified symbol: all there is to know of it, or with a `view` what that view is of."
+                 :optional (assoc info-params
+                                  "view" "What to return of the symbol's info instead of all of it. With \"eldoc\", what an editor shows while a call is typed: `name`, `kind`, `ns` or `class` (`classes` for a Java member of more than one class), `arglists`, `argtypes`, `doc` and the doc fragments.")
+                 :returns (merge info-returns fragments-doc eldoc-view-returns)}
                 "cider/eldoc"
                 {:doc "Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor."
                  :optional info-params
