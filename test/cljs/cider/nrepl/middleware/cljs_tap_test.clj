@@ -1,5 +1,6 @@
 (ns cider.nrepl.middleware.cljs-tap-test
   (:require
+   [cider.nrepl]
    [cider.nrepl.piggieback-test :refer [piggieback-fixture]]
    [cider.nrepl.test-session :as session]
    [clojure.test :refer :all]))
@@ -36,3 +37,8 @@
     (let [value (first (:value (session/message
                                 {:op "eval" :code "(cider.nrepl.cljs.tap/drain)"})))]
       (is (= "[]" value)))))
+
+(deftest tap-middleware-order-test
+  (testing "the tap middleware sits above piggieback's, which has to see the evals it sends"
+    (is (contains? (:expects (:nrepl.middleware/descriptor (meta #'cider.nrepl/wrap-tap)))
+                   (resolve 'cider.piggieback/wrap-cljs-repl)))))
