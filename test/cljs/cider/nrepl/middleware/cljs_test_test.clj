@@ -46,6 +46,15 @@
       (is (= #{:passing-test}
              (set (keys (:cider.nrepl.sample-cljs-test-ns results))))))))
 
+(deftest cljs-test-leaves-repl-results-alone-test
+  (require-sample!)
+  (session/message {:op "eval" :code "(+ 1 2)"})
+  (session/message {:op "eval" :code "(+ 3 4)"})
+  (session/message {:op "cider/test" :ns sample-ns})
+  (testing "`*1` and `*2` are still the user's last values after a test run"
+    (is (= ["7"] (:value (session/message {:op "eval" :code "*1"}))))
+    (is (= ["3"] (:value (session/message {:op "eval" :code "*2"}))))))
+
 (deftest cljs-test-at-point-test
   (require-sample!)
   (let [{:keys [summary results]}
