@@ -999,6 +999,9 @@ stack frame of the most recent exception."
 
 (def-wrapper wrap-tap cider.nrepl.middleware.tap/handle-tap
   {:doc     "Stream values sent to `tap>` to the client and inspect them."
+   ;; As for `wrap-test`: the `eval` ops this sends to poll a ClojureScript
+   ;; runtime have to flow down into piggieback's middleware, or shadow-cljs's.
+   :expects (cljs/maybe-add-piggieback #{"shadow-remote-init"})
    :handles {"cider/tap-subscribe"
              {:doc     "Open a streaming subscription that delivers a summary of each value sent to `tap>` until `cider/tap-unsubscribe`. Works in ClojureScript too (by polling the runtime), but cljs tapped values aren't inspectable."
               :returns {"cider/tap-subscribe" "The id of the subscription, to be passed to `cider/tap-unsubscribe`"

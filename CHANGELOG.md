@@ -6,6 +6,7 @@
 
 ## master (unreleased)
 
+- [#1105](https://github.com/clojure-emacs/cider-nrepl/pull/1105): Stream what's tapped in a ClojureScript REPL to `cider/tap-subscribe`, whose polling of the runtime was evaluated as Clojure wherever the tap middleware ended up below the ClojureScript REPL's.
 - [#1073](https://github.com/clojure-emacs/cider-nrepl/issues/1073): Add the `cider/profile` and `cider/unprofile` ops, which profile and stop profiling a var or a namespace, or with `cider/unprofile` everything, without toggling, and `cider/profile-list`, which lists what's profiled.
 - [#1104](https://github.com/clojure-emacs/cider-nrepl/pull/1104): Bump `orchard` to [0.52.0](https://github.com/clojure-emacs/orchard/blob/v0.52.0/CHANGELOG.md), which says what's being profiled.
 - [#1060](https://github.com/clojure-emacs/cider-nrepl/issues/1060): Leave `*1`, `*2` and `*3` as they were after a ClojureScript test run, where `*1` ended up holding the run's report.
