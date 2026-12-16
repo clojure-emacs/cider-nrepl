@@ -3196,7 +3196,7 @@ Returns::
 
 === `cider/tap-subscribe`
 
-Open a streaming subscription that delivers a summary of each value sent to ``tap>`` until ``cider/tap-unsubscribe``. Works in ClojureScript too (by polling the runtime), but cljs tapped values aren't inspectable.
+Open a streaming subscription that delivers a summary of each value sent to ``tap>`` until ``cider/tap-unsubscribe``. The request stays open for those messages, and is done once the subscription ends. Works in ClojureScript too (by polling the runtime), but cljs tapped values aren't inspectable.
 
 Required parameters::
 {blank}
@@ -3205,6 +3205,7 @@ Optional parameters::
 {blank}
 
 Returns::
+* `:status` "cider/tap-value" with a tapped value, and "done" once the subscription has ended
 * `:cider/tap-subscribe` The id of the subscription, to be passed to ``cider/tap-unsubscribe``
 * `:cider/tap-value` A tapped value summary, with ``summary``, ``type``, when counted ``count``, and (Clojure only) an ``idx`` for ``cider/tap-inspect``
 
@@ -3408,7 +3409,7 @@ Returns::
 
 === `cider/trace-subscribe`
 
-Open a streaming subscription that delivers a message for each traced call and return until ``cider/trace-unsubscribe``. While subscribed, trace output is routed to the subscriber instead of the REPL.
+Open a streaming subscription that delivers a message for each traced call and return until ``cider/trace-unsubscribe``. The request stays open for those messages, and is done once the subscription ends. While subscribed, trace output is routed to the subscriber instead of the REPL.
 
 Required parameters::
 {blank}
@@ -3417,6 +3418,7 @@ Optional parameters::
 {blank}
 
 Returns::
+* `:status` "cider/trace-event" with an event, and "done" once the subscription has ended
 * `:cider/trace-event` A trace event, with ``id``, ``phase`` ("call", "return" or "throw"), ``name``, ``depth``, and ``args`` (on a call), ``value`` (on a return) or ``error``, the class and message of what the call threw (on a throw)
 * `:cider/trace-subscribe` The id of the subscription, to be passed to ``cider/trace-unsubscribe``
 

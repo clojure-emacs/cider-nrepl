@@ -70,7 +70,8 @@
   - map => A map that will form the basis of the nREPL reply
     message.
   - fn (NOT ifn's) => A fn with arity 1 for ops and 2 for errors, must
-    return a map that will form the basis of the nREPL reply message.
+    return a map that will form the basis of the nREPL reply message. An op's
+    fn can also return nil, when it sends its replies by itself.
   - coll => The coll will be turned into a set which is used as the
     reply message's status.
   - kw => Wrapped in a set and used as the reply message's status.
@@ -78,6 +79,7 @@
     a reasonably named keyword (ie, `:<op>-error`) to the status."
   [input & _]
   (cond (= ::default input) :default
+        (nil? input) :no-reply
         (fn? input) :function
         (map? input) :inline-reply
         (coll? input)  :status-coll
@@ -152,6 +154,11 @@
     ;; If bencodable, create a terminated reply message.
     (response-for msg (assoc answer :status terminal-status))))
 
+;; A function that returns nil has replied by itself, or will: one that leaves
+;; its request open to stream responses on sends them, and the `done`, itself.
+(defmethod op-handler :no-reply [_ _msg]
+  nil)
+
 (defmethod op-handler :function [f msg]
   (op-handler (f msg) msg))
 
@@ -193,7 +200,8 @@
            ;; Catch `Throwable`, not just `Exception`: an `Error` (e.g.
            ;; `AssertionError`, `StackOverflowError`) escaping here would leave the
            ;; op without a terminal `:done`, hanging the client until it times out.
-           (try (transport/send transport# (op-handler op-action# msg#))
+           (try (when-let [reply# (op-handler op-action# msg#)]
+                  (transport/send transport# reply#))
                 (catch Throwable e# (transport/send transport# (error-handler err-action# msg# e#)))))
          (~handler msg#)))))
 

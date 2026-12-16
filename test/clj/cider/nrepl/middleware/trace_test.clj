@@ -135,8 +135,8 @@
                       (send [this msg] (swap! sent conj msg) this)
                       (recv [_this] nil)
                       (recv [_this _timeout] nil))
-          {id :cider/trace-subscribe} (trace-subscribe {:transport transport
-                                                        :id "42" :session "s"})]
+          _  (trace-subscribe {:transport transport :id "42" :session "s"})
+          id (:cider/trace-subscribe (first @sent))]
       (try
         (is (string? id))
         (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"})
@@ -156,6 +156,29 @@
       (is (empty? (keep :cider/trace-event @sent)))
       (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"}))))
 
+(deftest trace-subscribe-stays-open-test
+  (testing "the subscribe request is done when the subscription ends, not before"
+    (let [sent      (atom [])
+          transport (reify transport/Transport
+                      (send [this msg] (swap! sent conj msg) this)
+                      (recv [_this] nil)
+                      (recv [_this _timeout] nil))
+          msg       {:transport transport :session "s"}]
+      (handle-trace identity (assoc msg :op "cider/trace-subscribe" :id "1"))
+      (let [[{id :cider/trace-subscribe :as reply}] @sent]
+        (is (string? id))
+        (is (= "1" (:id reply)))
+        (is (not (contains? (:status reply) :done)))
+        (handle-trace identity (assoc msg :op "cider/trace-unsubscribe" :id "2"
+                                      :subscription id))
+        (is (= [{:id "1" :status #{:done}}
+                {:id "2" :status #{:done} :cider/trace-unsubscribe id}]
+               (map #(dissoc % :session) (rest @sent))))
+        (testing "and only once"
+          (handle-trace identity (assoc msg :op "cider/trace-unsubscribe" :id "3"
+                                        :subscription id))
+          (is (= ["1" "1" "2" "3"] (map :id @sent))))))))
+
 (deftest trace-subscribe-throw-test
   (testing "a traced call that throws streams a throw event, with what it threw"
     (let [sent      (atom [])
@@ -163,8 +186,8 @@
                       (send [this msg] (swap! sent conj msg) this)
                       (recv [_this] nil)
                       (recv [_this _timeout] nil))
-          {id :cider/trace-subscribe} (trace-subscribe {:transport transport
-                                                        :id "42" :session "s"})]
+          _  (trace-subscribe {:transport transport :id "42" :session "s"})
+          id (:cider/trace-subscribe (first @sent))]
       (try
         (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-thrower"})
         (is (thrown? clojure.lang.ExceptionInfo (traced-thrower 1)))
@@ -178,13 +201,18 @@
 
 (deftest trace-subscribe-dead-transport-test
   (testing "a subscription whose transport fails is pruned instead of breaking the traced call"
-    (let [transport (reify transport/Transport
-                      (send [_this _msg]
-                        (throw (java.net.SocketException. "Socket closed")))
+    (let [sent      (atom [])
+          transport (reify transport/Transport
+                      (send [this msg]
+                        ;; the client goes away once it has subscribed
+                        (when (seq @sent)
+                          (throw (java.net.SocketException. "Socket closed")))
+                        (swap! sent conj msg)
+                        this)
                       (recv [_this] nil)
                       (recv [_this _timeout] nil))
-          {id :cider/trace-subscribe} (trace-subscribe {:transport transport
-                                                        :id "42" :session "s"})]
+          _  (trace-subscribe {:transport transport :id "42" :session "s"})
+          id (:cider/trace-subscribe (first @sent))]
       (try
         (toggle-trace-var {:ns "cider.nrepl.middleware.trace-test" :sym "traced-sample"})
         ;; The listener runs inside the traced call, so before the fix the

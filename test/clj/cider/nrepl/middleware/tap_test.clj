@@ -21,11 +21,17 @@
     (recv [_this] nil)
     (recv [_this _timeout] nil)))
 
+(defn- subscribe!
+  "Subscribe with a transport that puts what it's sent in the atom `sent`, and
+  return the id of the subscription."
+  [sent]
+  (tap-subscribe {:transport (capturing-transport sent) :id "1" :session "s"})
+  (:cider/tap-subscribe (first @sent)))
+
 (deftest tap-subscribe-test
   (testing "subscribe streams tapped values; unsubscribe stops them"
     (let [sent (atom [])
-          {id :cider/tap-subscribe} (tap-subscribe {:transport (capturing-transport sent)
-                                                    :id "1" :session "s"})]
+          id (subscribe! sent)]
       (try
         (is (string? id))
         (tap> {:hello 42})
@@ -54,15 +60,39 @@
         (tap> {:ignored true})
         (is (nil? (wait-for #(seq (keep :cider/tap-value @sent)))))))))
 
+(deftest tap-subscribe-stays-open-test
+  (testing "the subscribe request is done when the subscription ends, not before"
+    (let [sent (atom [])
+          msg  {:transport (capturing-transport sent) :session "s"}]
+      (handle-tap identity (assoc msg :op "cider/tap-subscribe" :id "1"))
+      (let [[{id :cider/tap-subscribe :as reply}] @sent]
+        (is (string? id))
+        (is (= "1" (:id reply)))
+        (is (not (contains? (:status reply) :done)))
+        (handle-tap identity (assoc msg :op "cider/tap-unsubscribe" :id "2"
+                                    :subscription id))
+        (is (= [{:id "1" :status #{:done}}
+                {:id "2" :status #{:done} :cider/tap-unsubscribe id}]
+               (map #(dissoc % :session) (rest @sent))))
+        (testing "and only once"
+          (handle-tap identity (assoc msg :op "cider/tap-unsubscribe" :id "3"
+                                      :subscription id))
+          (is (= ["1" "1" "2" "3"] (map :id @sent))))))))
+
 (deftest tap-subscribe-dead-transport-test
   (testing "a subscription whose transport fails is pruned"
-    (let [transport (reify transport/Transport
-                      (send [_this _msg]
-                        (throw (java.net.SocketException. "Socket closed")))
+    (let [sent (atom [])
+          transport (reify transport/Transport
+                      (send [this msg]
+                        ;; the client goes away once it has subscribed
+                        (when (seq @sent)
+                          (throw (java.net.SocketException. "Socket closed")))
+                        (swap! sent conj msg)
+                        this)
                       (recv [_this] nil)
                       (recv [_this _timeout] nil))
-          {id :cider/tap-subscribe} (tap-subscribe {:transport transport
-                                                    :id "1" :session "s"})]
+          _ (tap-subscribe {:transport transport :id "1" :session "s"})
+          id (:cider/tap-subscribe (first @sent))]
       (try
         (tap> :doomed)
         (is (wait-for #(not (contains? @@#'cider.nrepl.middleware.tap/subscriptions id)))
@@ -73,8 +103,7 @@
 (deftest tap-unprintable-value-test
   (testing "a value that can't be printed is summarized by its type, and later taps keep coming"
     (let [sent (atom [])
-          {id :cider/tap-subscribe} (tap-subscribe {:transport (capturing-transport sent)
-                                                    :id "1" :session "s"})]
+          id (subscribe! sent)]
       (try
         (tap> (map #(/ 1 %) [0]))
         (tap> :after)
@@ -89,9 +118,7 @@
 (deftest tap-retention-test
   (let [sent-1 (atom [])
         sent-2 (atom [])
-        subscribe #(:cider/tap-subscribe
-                    (tap-subscribe {:transport (capturing-transport %)
-                                    :id "1" :session "s"}))
+        subscribe subscribe!
         id-1 (subscribe sent-1)
         id-2 (subscribe sent-2)
         retained #(:vals @@#'cider.nrepl.middleware.tap/retained)]

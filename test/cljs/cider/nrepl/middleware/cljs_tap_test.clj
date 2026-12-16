@@ -42,3 +42,26 @@
   (testing "the tap middleware sits above piggieback's, which has to see the evals it sends"
     (is (contains? (:expects (:nrepl.middleware/descriptor (meta #'cider.nrepl/wrap-tap)))
                    (resolve 'cider.piggieback/wrap-cljs-repl)))))
+
+(defn- take-responses
+  "The first `n` of `responses`, or fewer if they don't come within 10s."
+  [n responses]
+  (let [taken (atom [])
+        taker (future (doseq [r (take n responses)] (swap! taken conj r)))]
+    (deref taker 10000 nil)
+    @taken))
+
+(deftest cljs-tap-subscribe-test
+  (let [responses (session/message {:op "cider/tap-subscribe"} false)
+        [{id :cider/tap-subscribe :as reply}] (take-responses 1 responses)]
+    (testing "the subscribe request answers with the id and stays open"
+      (is (string? id))
+      (is (not (contains? (set (:status reply)) "done"))))
+    (testing "a tapped value is streamed on it"
+      (session/message {:op "eval" :code "(tap> {:streamed 42})"})
+      (is (re-find #":streamed 42"
+                   (str (:cider/tap-value (second (take-responses 2 responses)))))))
+    (testing "and it's done once the subscription ends"
+      (is (= #{"done"} (set (:status (session/message {:op "cider/tap-unsubscribe"
+                                                       :subscription id})))))
+      (is (= ["done"] (:status (last (take-responses 3 responses))))))))
