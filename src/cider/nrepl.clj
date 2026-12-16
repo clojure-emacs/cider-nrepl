@@ -9,6 +9,9 @@
   (:require
    [cider.nrepl.version :as version]
    [cider.nrepl.middleware :as mw]
+   ;; Loaded up front, as `is` picks its `assert-expr` method when a test is
+   ;; compiled, which is often before the first test op loads the middleware.
+   [cider.nrepl.middleware.test.extensions]
    [cider.nrepl.middleware.util.cljs :as cljs]
    [cider.nrepl.print-method] ;; we load this namespace, so it's directly available to clients
    [compliment.core :as compliment]
