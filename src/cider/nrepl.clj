@@ -707,7 +707,21 @@ if applicable, and re-render the updated value."
 (def-wrapper wrap-profile cider.nrepl.middleware.profile/handle-profile
   {:clojure-only? true
    :doc     "Middleware for manual profiling"
-   :handles {"cider/profile-toggle-var" {:doc      "Toggle profiling of a given var."
+   :handles {"cider/profile"            {:doc      "Profile a var, or all the functions of a namespace when given no `sym`. Does nothing to what's profiled already."
+                                         :requires {"ns"  "The namespace to profile, or the one to resolve `sym` in"}
+                                         :optional {"sym" "The symbol of the var to profile"}
+                                         :returns  {"status" "\"done\", with \"profile-no-such-var\" or \"profile-no-such-ns\" if the target doesn't exist, \"profile-invalid-var\" if the var doesn't hold a function, or \"profile-invalid-ns\" for a namespace that's never profiled, like `clojure.core`"
+                                                    "value"  "'profiled' once the target is profiled"}}
+             "cider/unprofile"          {:doc      "Stop profiling a var, or a namespace when given no `sym`, or everything when given neither. Does nothing to what isn't profiled."
+                                         :optional {"ns"  "The namespace to stop profiling, or the one to resolve `sym` in"
+                                                    "sym" "The symbol of the var to stop profiling"}
+                                         :returns  {"status" "\"done\", with \"profile-no-such-var\" or \"profile-no-such-ns\" if the target doesn't exist"
+                                                    "value"  "'unprofiled' once the target isn't profiled"}}
+             "cider/profile-list"       {:doc      "List what's being profiled."
+                                         :returns  {"status"     "done"
+                                                    "vars"       "The profiled vars, as `ns/name` strings, those profiled along with their namespace included."
+                                                    "namespaces" "The names of the namespaces profiled as a whole."}}
+             "cider/profile-toggle-var" {:doc      "Toggle profiling of a given var."
                                          :requires {"sym" "The symbol to profile"
                                                     "ns"  "The current namespace"}
                                          :returns  {"status" "Done"

@@ -2752,6 +2752,24 @@ Returns::
 
 
 
+=== `cider/profile`
+
+Profile a var, or all the functions of a namespace when given no ``sym``. Does nothing to what's profiled already.
+
+Required parameters::
+* `:ns` The namespace to profile, or the one to resolve ``sym`` in
+
+
+Optional parameters::
+* `:sym` The symbol of the var to profile
+
+
+Returns::
+* `:status` "done", with "profile-no-such-var" or "profile-no-such-ns" if the target doesn't exist, "profile-invalid-var" if the var doesn't hold a function, or "profile-invalid-ns" for a namespace that's never profiled, like ``clojure.core``
+* `:value` 'profiled' once the target is profiled
+
+
+
 === `cider/profile-clear`
 
 Clear profiling data.
@@ -2764,6 +2782,23 @@ Optional parameters::
 
 Returns::
 * `:status` Done
+
+
+
+=== `cider/profile-list`
+
+List what's being profiled.
+
+Required parameters::
+{blank}
+
+Optional parameters::
+{blank}
+
+Returns::
+* `:namespaces` The names of the namespaces profiled as a whole.
+* `:status` done
+* `:vars` The profiled vars, as ``ns/name`` strings, those profiled along with their namespace included.
 
 
 
@@ -3453,6 +3488,24 @@ Optional parameters::
 Returns::
 * `:status` done
 * `:undef-all` The namespace whose mappings were cleared.
+
+
+
+=== `cider/unprofile`
+
+Stop profiling a var, or a namespace when given no ``sym``, or everything when given neither. Does nothing to what isn't profiled.
+
+Required parameters::
+{blank}
+
+Optional parameters::
+* `:ns` The namespace to stop profiling, or the one to resolve ``sym`` in
+* `:sym` The symbol of the var to stop profiling
+
+
+Returns::
+* `:status` "done", with "profile-no-such-var" or "profile-no-such-ns" if the target doesn't exist
+* `:value` 'unprofiled' once the target isn't profiled
 
 
 

@@ -91,7 +91,7 @@ A few things to keep in mind about the table below:
 
 | `wrap-profile`
 | No*
-| `cider/profile-toggle-var`, `cider/profile-toggle-ns`, `cider/profile-summary`, `cider/profile-clear`
+| `cider/profile`, `cider/unprofile`, `cider/profile-list`, `cider/profile-toggle-var`, `cider/profile-toggle-ns`, `cider/profile-summary`, `cider/profile-clear`
 | Manual profiling of functions.
 
 | `wrap-refresh`
