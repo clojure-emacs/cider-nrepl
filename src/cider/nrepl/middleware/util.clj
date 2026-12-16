@@ -51,6 +51,32 @@
   [msg & response-data]
   (transport/send (:transport msg) (apply response-for msg response-data)))
 
+(defn stream
+  "A stream of responses to the request `msg`, which stays open for them until
+  `end-stream`. Going through the stream keeps a response from going out after
+  the request is `done`."
+  [msg]
+  {:msg msg :ended? (atom false)})
+
+(defn stream-send
+  "Send a response on `stream`, unless it has ended. Returns true if it was
+  sent, and throws what the transport does, if the client is gone."
+  [{:keys [msg ended?]} & response-data]
+  (locking ended?
+    (when-not @ended?
+      (apply respond-to msg response-data)
+      true)))
+
+(defn end-stream
+  "Send the `done` that ends the request of `stream`, if it hasn't ended yet.
+  The client may be gone by now, so a failure to send is swallowed."
+  [{:keys [msg ended?]}]
+  (locking ended?
+    (when (compare-and-set! ended? false true)
+      (try
+        (respond-to msg :status :done)
+        (catch Exception _)))))
+
 (defn msg->var
   "Resolve the var referred to by the `:ns` and `:sym` slots of an op `msg`,
   coercing both from their on-the-wire strings. Returns nil if it doesn't

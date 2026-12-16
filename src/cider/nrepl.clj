@@ -989,8 +989,9 @@ stack frame of the most recent exception."
               {:doc     "Untrace every currently traced var and namespace."
                :returns {"untraced-count" "The number of vars that were untraced"}}
               "cider/trace-subscribe"
-              {:doc     "Open a streaming subscription that delivers a message for each traced call and return until `cider/trace-unsubscribe`. While subscribed, trace output is routed to the subscriber instead of the REPL."
+              {:doc     "Open a streaming subscription that delivers a message for each traced call and return until `cider/trace-unsubscribe`. The request stays open for those messages, and is done once the subscription ends. While subscribed, trace output is routed to the subscriber instead of the REPL."
                :returns {"cider/trace-subscribe" "The id of the subscription, to be passed to `cider/trace-unsubscribe`"
+                         "status" "\"cider/trace-event\" with an event, and \"done\" once the subscription has ended"
                          "cider/trace-event" "A trace event, with `id`, `phase` (\"call\", \"return\" or \"throw\"), `name`, `depth`, and `args` (on a call), `value` (on a return) or `error`, the class and message of what the call threw (on a throw)"}}
               "cider/trace-unsubscribe"
               {:doc      "Stop streaming trace events for the given subscription."
@@ -1003,8 +1004,9 @@ stack frame of the most recent exception."
    ;; runtime have to flow down into piggieback's middleware, or shadow-cljs's.
    :expects (cljs/maybe-add-piggieback #{"shadow-remote-init"})
    :handles {"cider/tap-subscribe"
-             {:doc     "Open a streaming subscription that delivers a summary of each value sent to `tap>` until `cider/tap-unsubscribe`. Works in ClojureScript too (by polling the runtime), but cljs tapped values aren't inspectable."
+             {:doc     "Open a streaming subscription that delivers a summary of each value sent to `tap>` until `cider/tap-unsubscribe`. The request stays open for those messages, and is done once the subscription ends. Works in ClojureScript too (by polling the runtime), but cljs tapped values aren't inspectable."
               :returns {"cider/tap-subscribe" "The id of the subscription, to be passed to `cider/tap-unsubscribe`"
+                        "status" "\"cider/tap-value\" with a tapped value, and \"done\" once the subscription has ended"
                         "cider/tap-value" "A tapped value summary, with `summary`, `type`, when counted `count`, and (Clojure only) an `idx` for `cider/tap-inspect`"}}
              "cider/tap-unsubscribe"
              {:doc      "Stop streaming tapped values for the given subscription."

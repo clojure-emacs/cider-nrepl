@@ -10,7 +10,7 @@
   can't be handed to the JVM inspector.  So cljs tap entries carry no `idx' and
   aren't inspectable (a later phase could inspect them in the runtime)."
   (:require
-   [cider.nrepl.middleware.util :refer [respond-to]]
+   [cider.nrepl.middleware.util :refer [end-stream respond-to stream stream-send]]
    [cider.nrepl.middleware.util.cljs :as cljs])
   (:import
    (java.util UUID)
@@ -26,8 +26,20 @@
                         (.setDaemon true))))))
 
 (def ^:private subscriptions
-  "Map of subscription id -> a `running?' atom controlling its poll loop."
+  "Map of subscription id -> the `:running?' atom controlling its poll loop and
+  the `:stream' of the request that subscribed, which stays open while it
+  lasts."
   (atom {}))
+
+(defn- end!
+  "Stop the poll loop of the subscription with the given id, if it still
+  exists, and end the request that subscribed.  Returns true if it existed."
+  [id]
+  (let [[before] (swap-vals! subscriptions dissoc id)]
+    (when-let [{:keys [running? stream]} (get before id)]
+      (reset! running? false)
+      (end-stream stream)
+      true)))
 
 (defn- eval-cljs
   "Send `code' to be evaluated in the ClojureScript runtime, using `transport' to
@@ -74,7 +86,7 @@
 
 (defn- poll!
   "Drain the runtime's tap buffer once, stream the entries, and reschedule."
-  [handler msg running?]
+  [handler msg id stream running?]
   (when @running?
     (eval-cljs
      handler msg "(cider.nrepl.cljs.tap/drain)"
@@ -82,18 +94,27 @@
       msg
       (fn [entries]
         (when @running?
-          (doseq [e entries]
-            (respond-to msg :cider/tap-value e :status :cider/tap-value))
-          (.schedule poll-executor
-                     ^Runnable (fn [] (poll! handler msg running?))
-                     (long poll-interval-ms) TimeUnit/MILLISECONDS)))
+          (if (try
+                (doseq [e entries]
+                  (stream-send stream :cider/tap-value e :status :cider/tap-value))
+                true
+                (catch Exception _
+                  ;; The client is gone, so nobody is left to poll for.
+                  (end! id)
+                  false))
+            (.schedule poll-executor
+                       ^Runnable (fn [] (poll! handler msg id stream running?))
+                       (long poll-interval-ms) TimeUnit/MILLISECONDS)
+            (eval-cljs handler msg "(cider.nrepl.cljs.tap/stop!)"
+                       (swallowing-transport msg (fn []))))))
       ;; Stop polling if the runtime eval errors (e.g. the REPL went away).
-      (fn [] (reset! running? false))))))
+      (fn [] (end! id))))))
 
 (defn- subscribe [handler msg]
   (let [id (str (UUID/randomUUID))
+        stream (stream msg)
         running? (atom true)]
-    (swap! subscriptions assoc id running?)
+    (swap! subscriptions assoc id {:running? running? :stream stream})
     ;; cljs needs the `require' in its own eval before the namespace's vars can
     ;; be used, so load the helper, register the tap, then start polling.
     (eval-cljs
@@ -105,13 +126,19 @@
          handler msg "(cider.nrepl.cljs.tap/start!)"
          (swallowing-transport
           msg
-          (fn [] (poll! handler msg running?)))))))
-    (respond-to msg :cider/tap-subscribe id :status #{:done})))
+          (fn []
+            ;; The id goes out once the runtime is tapping, so that the client
+            ;; can count on what it taps from then on, and before the first
+            ;; poll, so that nothing gets ahead of it.  There's no `done' with
+            ;; it: the request stays open for the tapped values.
+            (if (try
+                  (stream-send stream :cider/tap-subscribe id)
+                  (catch Exception _))
+              (poll! handler msg id stream running?)
+              (end! id))))))))))
 
 (defn- unsubscribe [handler {:keys [subscription] :as msg}]
-  (when-let [running? (get @subscriptions subscription)]
-    (reset! running? false)
-    (swap! subscriptions dissoc subscription)
+  (when (end! subscription)
     (eval-cljs handler msg "(cider.nrepl.cljs.tap/stop!)"
                (swallowing-transport msg (fn []))))
   (respond-to msg :cider/tap-unsubscribe subscription :status #{:done}))

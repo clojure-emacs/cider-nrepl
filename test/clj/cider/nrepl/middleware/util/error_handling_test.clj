@@ -8,7 +8,9 @@
   (is (= {:id 5 :status #{:test :done}}  (err/op-handler :test {:id 5})))
   (is (= {:id 5 :status #{:more :than :one :done}}  (err/op-handler [:more :than :one] {:id 5})))
   (is (= {:id 5 :anon 6 :status #{:done}} (err/op-handler (fn [m] {:anon (inc (:id m))}) {:id 5})))
-  (is (= {:id 5 :inline :reply :status #{:done}} (err/op-handler {:inline :reply} {:id 5}))))
+  (is (= {:id 5 :inline :reply :status #{:done}} (err/op-handler {:inline :reply} {:id 5})))
+  (testing "a function that returns nil replies by itself"
+    (is (nil? (err/op-handler (fn [_] nil) {:id 5})))))
 
 (deftest error-handler-test
   (let [e (Exception. "testing")]

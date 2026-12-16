@@ -1,6 +1,6 @@
 (ns cider.nrepl.middleware.trace
   (:require
-   [cider.nrepl.middleware.util :refer [msg->var respond-to]]
+   [cider.nrepl.middleware.util :refer [end-stream msg->var stream stream-send]]
    [cider.nrepl.middleware.util.error-handling :refer [with-op-aliases with-safe-transport]]
    [orchard.trace :as trace])
   (:import
@@ -46,7 +46,8 @@
     {:untraced-count untraced-count}))
 
 (def ^:private subscriptions
-  "Map of subscription id -> the orchard trace listener registered for it."
+  "Map of subscription id -> its orchard trace `:listener` and the `:stream` of
+  the request that subscribed, which stays open while the subscription lasts."
   (atom {}))
 
 (defn- serialize-event
@@ -55,26 +56,32 @@
   (update event :phase name))
 
 (defn- unsubscribe!
-  "Drop the trace subscription with the given id, if it still exists.
-  Restores REPL trace output once the last subscription is gone."
+  "Drop the trace subscription with the given id, if it still exists, and end
+  the request that subscribed. Restores REPL trace output once the last
+  subscription is gone."
   [id]
-  (when-let [listener (get @subscriptions id)]
-    (trace/remove-trace-listener listener)
-    (swap! subscriptions dissoc id))
-  (when (empty? @subscriptions)
-    (trace/set-output-mode! :repl)))
+  (when-let [stream (locking subscriptions
+                      (let [{:keys [listener stream]} (get @subscriptions id)]
+                        (when listener
+                          (trace/remove-trace-listener listener))
+                        (when (empty? (swap! subscriptions dissoc id))
+                          (trace/set-output-mode! :repl))
+                        stream))]
+    (end-stream stream)))
 
 (defn trace-subscribe
   "Stream trace events to the client until `cider/trace-unsubscribe`.
   Registers an orchard trace listener that forwards each event on this
-  request, and routes trace output to listeners instead of the REPL."
+  request, and routes trace output to listeners instead of the REPL. The
+  request stays open for the events, and is `done` when the subscription ends."
   [msg]
   (let [id (str (UUID/randomUUID))
+        stream (stream msg)
         listener (fn [event]
                    (try
-                     (respond-to msg
-                                 :cider/trace-event (serialize-event event)
-                                 :status :cider/trace-event)
+                     (stream-send stream
+                                  :cider/trace-event (serialize-event event)
+                                  :status :cider/trace-event)
                      (catch Exception _
                        ;; The listener runs inside the traced call, so a write
                        ;; failure (e.g. the client vanished without
@@ -82,10 +89,14 @@
                        ;; otherwise propagate into - and break - the user's
                        ;; own evaluation. Drop the dead subscription instead.
                        (unsubscribe! id))))]
-    (swap! subscriptions assoc id listener)
-    (trace/add-trace-listener listener)
-    (trace/set-output-mode! :listeners)
-    {:cider/trace-subscribe id}))
+    ;; The id goes out first, so that no event gets ahead of it, and without
+    ;; `done`, which is for `unsubscribe!` to send.
+    (stream-send stream :cider/trace-subscribe id)
+    (locking subscriptions
+      (swap! subscriptions assoc id {:listener listener :stream stream})
+      (trace/add-trace-listener listener)
+      (trace/set-output-mode! :listeners))
+    nil))
 
 (defn trace-unsubscribe
   "Stop streaming trace events for the given subscription.

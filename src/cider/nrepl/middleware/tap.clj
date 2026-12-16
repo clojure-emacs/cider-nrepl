@@ -9,7 +9,7 @@
   (:require
    [cider.nrepl.middleware.inspect :as inspect]
    [cider.nrepl.middleware.tap.cljs :as tap-cljs]
-   [cider.nrepl.middleware.util :refer [respond-to]]
+   [cider.nrepl.middleware.util :refer [end-stream stream stream-send]]
    [cider.nrepl.middleware.util.cljs :as cljs]
    [cider.nrepl.middleware.util.error-handling :refer [with-safe-transport]])
   (:import
@@ -64,20 +64,24 @@
       (counted? value) (assoc :count (count value)))))
 
 (def ^:private subscriptions
-  "Map of subscription id -> the message of the request that subscribed."
+  "Map of subscription id -> the stream of the request that subscribed, which
+  stays open while the subscription lasts."
   (atom {}))
 
 (declare tap-handler)
 
 (defn- unsubscribe!
-  "Drop the tap subscription with the given id, if it still exists.  The last
-  one to go takes the tap handler and the retained values with it."
+  "Drop the tap subscription with the given id, if it still exists, and end the
+  request that subscribed.  The last one to go takes the tap handler and the
+  retained values with it."
   [id]
-  (locking subscriptions
-    (when (and (contains? @subscriptions id)
-               (empty? (swap! subscriptions dissoc id)))
-      (remove-tap tap-handler)
-      (release!))))
+  (when-let [stream (locking subscriptions
+                      (when-let [stream (get @subscriptions id)]
+                        (when (empty? (swap! subscriptions dissoc id))
+                          (remove-tap tap-handler)
+                          (release!))
+                        stream))]
+    (end-stream stream)))
 
 (defn- tap-handler
   "Retain a tapped VALUE, once, and send its summary to every subscriber."
@@ -88,11 +92,11 @@
                                  (when-let [subscribers (seq @subscriptions)]
                                    [subscribers (retain! value)]))]
     (let [summary (assoc (summarize value) :idx idx)]
-      (doseq [[id msg] subscribers]
+      (doseq [[id stream] subscribers]
         (try
-          (respond-to msg
-                      :cider/tap-value summary
-                      :status :cider/tap-value)
+          (stream-send stream
+                       :cider/tap-value summary
+                       :status :cider/tap-value)
           (catch Exception _
             ;; The client vanished without unsubscribing (its transport is
             ;; closed), so sending to it would fail on every future `tap>`.
@@ -102,13 +106,18 @@
 (defn tap-subscribe
   "Stream a summary of every tapped value to the client until
   `cider/tap-unsubscribe'.  The values are retained for `cider/tap-inspect'
-  for as long as anyone is subscribed."
+  for as long as anyone is subscribed.  The request stays open for the
+  summaries, and is `done' when the subscription ends."
   [msg]
-  (let [id (str (UUID/randomUUID))]
+  (let [id (str (UUID/randomUUID))
+        stream (stream msg)]
+    ;; The id goes out first, so that no value gets ahead of it, and without
+    ;; `done', which is for `unsubscribe!' to send.
+    (stream-send stream :cider/tap-subscribe id)
     (locking subscriptions
-      (swap! subscriptions assoc id msg)
+      (swap! subscriptions assoc id stream)
       (add-tap tap-handler))
-    {:cider/tap-subscribe id}))
+    nil))
 
 (defn tap-unsubscribe
   "Stop streaming tapped values for the given subscription."
