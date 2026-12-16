@@ -22,6 +22,15 @@
           (d/handle-debug (fn [_] (reset! passed-on? true)) {:op op})
           (is (not @passed-on?) op))))))
 
+(defn- wait-for
+  "Poll `pred` for up to 5s; return what it returned, if truthy."
+  [pred]
+  (loop [n 0]
+    (or (pred)
+        (when (< n 500)
+          (Thread/sleep 10)
+          (recur (inc n))))))
+
 (def ^:const bfkey :cider.nrepl.middleware.util.instrument/breakfunction)
 
 ;; dummy STATE__
@@ -106,6 +115,47 @@
       :need-debug-input :status
       string? :key
       #(= :test-type %) :input-type)))
+
+(defn- failing-transport []
+  (reify nrepl.transport.Transport
+    (recv [_] nil)
+    (recv [_ _] nil)
+    (send [_ _] (throw (java.net.SocketException. "Socket closed")))))
+
+(defn- recording-transport [sent]
+  (reify nrepl.transport.Transport
+    (recv [_] nil)
+    (recv [_ _] nil)
+    (send [this msg] (swap! sent conj msg) this)))
+
+(deftest read-debug-input-client-gone-test
+  (reset! d/promises {})
+  (let [read-input #(#'d/read-debug-input (extras) :test-type "prompt")]
+    (testing "a breakpoint doesn't wait for a client whose transport is closed"
+      (with-redefs [d/debugger-message (atom {:transport (failing-transport)})]
+        (is (thrown-with-msg? Exception #"Debugger not initialized"
+                              (deref (future (read-input)) 5000 :still-waiting)))
+        (is (nil? @d/debugger-message))
+        (is (empty? @d/promises))))
+    (testing "nor once the debugger message is reset while it waits"
+      (let [sent (atom [])]
+        (with-redefs [d/debugger-message (atom {:transport (recording-transport sent)})]
+          (let [result (future (read-input))]
+            (is (wait-for #(seq @sent)))
+            (reset! d/debugger-message nil)
+            (is (thrown-with-msg? Exception #"Debugger not initialized"
+                                  (deref result 5000 :still-waiting)))))))
+    (testing "another client that starts the debugger gets asked instead"
+      (let [sent-1 (atom [])
+            sent-2 (atom [])]
+        (with-redefs [d/debugger-message (atom {:transport (recording-transport sent-1)})]
+          (let [result (future (read-input))]
+            (is (wait-for #(seq @sent-1)))
+            (reset! d/debugger-message {:transport (recording-transport sent-2)})
+            (is (wait-for #(seq @sent-2)))
+            (is (= (:key (first @sent-1)) (:key (first @sent-2))))
+            (deliver (@d/promises (:key (first @sent-2))) ":next")
+            (is (= :next (deref result 5000 :still-waiting)))))))))
 
 (deftest read-debug-command
   (reset! @#'d/debugger-message {})
