@@ -53,6 +53,48 @@
     (is+ {:status #{"done"}}
          (session/message {:op "cider/profile-summary"}))))
 
+(deftest profile-and-unprofile-test
+  (let [zipmap {:ns "clojure.core" :sym "zipmap"}
+        profiled {:value ["profiled"] :status #{"done"}}
+        unprofiled {:value ["unprofiled"] :status #{"done"}}]
+    (testing "a var is profiled, however many times it's asked for"
+      (is+ profiled (session/message (assoc zipmap :op "cider/profile")))
+      (is+ profiled (session/message (assoc zipmap :op "cider/profile")))
+      (is+ {:vars ["clojure.core/zipmap"] :namespaces [] :status #{"done"}}
+           (session/message {:op "cider/profile-list"})))
+    (testing "and unprofiled the same way"
+      (is+ unprofiled (session/message (assoc zipmap :op "cider/unprofile")))
+      (is+ unprofiled (session/message (assoc zipmap :op "cider/unprofile")))
+      (is+ {:vars [] :namespaces []}
+           (session/message {:op "cider/profile-list"})))
+    (testing "a namespace is the target when there's no sym"
+      (is+ profiled (session/message {:op "cider/profile" :ns "clojure.string"}))
+      (is+ {:vars #(some #{"clojure.string/join"} %)
+            :namespaces ["clojure.string"]}
+           (session/message {:op "cider/profile-list"}))
+      (is+ unprofiled (session/message {:op "cider/unprofile" :ns "clojure.string"}))
+      (is+ {:vars [] :namespaces []}
+           (session/message {:op "cider/profile-list"})))
+    (testing "unprofile without a target stops all the profiling"
+      (session/message (assoc zipmap :op "cider/profile"))
+      (session/message {:op "cider/profile" :ns "clojure.string"})
+      (is+ unprofiled (session/message {:op "cider/unprofile"}))
+      (is+ {:vars [] :namespaces []}
+           (session/message {:op "cider/profile-list"})))
+    (testing "what can't be profiled is refused"
+      (is+ {:status #{"done" "profile-no-target"}}
+           (session/message {:op "cider/profile"}))
+      (is+ {:status #{"done" "profile-no-such-var"}}
+           (session/message {:op "cider/profile" :ns "clojure.core" :sym "no-such-var"}))
+      (is+ {:status #{"done" "profile-no-such-ns"}}
+           (session/message {:op "cider/profile" :ns "no.such.ns"}))
+      (is+ {:status #{"done" "profile-no-such-ns"}}
+           (session/message {:op "cider/unprofile" :ns "no.such.ns"}))
+      (is+ {:status #{"done" "profile-invalid-var"}}
+           (session/message {:op "cider/profile" :ns "clojure.core" :sym "*out*"}))
+      (is+ {:status #{"done" "profile-invalid-ns"}}
+           (session/message {:op "cider/profile" :ns "clojure.core"})))))
+
 (deftest toggle-profile-ns-test
   (testing "toggling profile ns"
     (is+ {:value ["profiled"] :status #{"done"}}
