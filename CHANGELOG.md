@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+## 0.66.0-alpha2 (2026-12-16)
+
 - [#1061](https://github.com/clojure-emacs/cider-nrepl/issues/1061): Keep the requests of `cider/trace-subscribe` and `cider/tap-subscribe` open while the subscription lasts and send their `done` when it ends, where they were `done` right away and sent the events after that; a client that waits for the `done` to read the subscription id has to read it from the first response now.
 - [#1105](https://github.com/clojure-emacs/cider-nrepl/pull/1105): Stream what's tapped in a ClojureScript REPL to `cider/tap-subscribe`, whose polling of the runtime was evaluated as Clojure wherever the tap middleware ended up below the ClojureScript REPL's.
 - [#1073](https://github.com/clojure-emacs/cider-nrepl/issues/1073): Add the `cider/profile` and `cider/unprofile` ops, which profile and stop profiling a var or a namespace, or with `cider/unprofile` everything, without toggling, and `cider/profile-list`, which lists what's profiled.
