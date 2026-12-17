@@ -232,7 +232,7 @@ Returns::
 
 === `eldoc`
 
-Deprecated: use ``cider/eldoc`` instead. Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor.
+Deprecated: use ``cider/eldoc`` instead. Deprecated: use ``cider/info`` with ``view`` set to ``eldoc`` instead, which also tells static members, fields and constructors apart, and has the argument types of a Java method. Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor.
 
 Required parameters::
 {blank}
@@ -268,7 +268,7 @@ Returns::
 
 === `eldoc-datomic-query`
 
-Deprecated: use ``cider/eldoc-datomic-query`` instead. Return a map containing the inputs of the datomic query.
+Deprecated: use ``cider/eldoc-datomic-query`` instead. Deprecated, with nothing to replace it. Return a map containing the inputs of the datomic query.
 
 Required parameters::
 * `:ns` The current namespace
@@ -1675,7 +1675,7 @@ Returns::
 
 === `cider/eldoc`
 
-Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor.
+Deprecated: use ``cider/info`` with ``view`` set to ``eldoc`` instead, which also tells static members, fields and constructors apart, and has the argument types of a Java method. Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor.
 
 Required parameters::
 {blank}
@@ -1711,7 +1711,7 @@ Returns::
 
 === `cider/eldoc-datomic-query`
 
-Return a map containing the inputs of the datomic query.
+Deprecated, with nothing to replace it. Return a map containing the inputs of the datomic query.
 
 Required parameters::
 * `:ns` The current namespace

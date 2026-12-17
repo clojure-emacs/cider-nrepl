@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1107](https://github.com/clojure-emacs/cider-nrepl/pull/1107): Deprecate `cider/eldoc`, in favour of `cider/info` with its `view` set to `"eldoc"`, and `cider/eldoc-datomic-query`, which nothing replaces.
+
 ## 0.66.0-alpha2 (2026-12-16)
 
 - [#1061](https://github.com/clojure-emacs/cider-nrepl/issues/1061): Keep the requests of `cider/trace-subscribe` and `cider/tap-subscribe` open while the subscription lasts and send their `done` when it ends, where they were `done` right away and sent the events after that; a client that waits for the `done` to read the subscription id has to read it from the first response now.

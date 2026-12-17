@@ -347,11 +347,11 @@ If specified, the value will be concatenated to that of `orchard.meta/var-meta-a
                                   "view" "What to return of the symbol's info instead of all of it. With \"eldoc\", what an editor shows while a call is typed: `name`, `kind`, `ns` or `class` (`classes` for a Java member of more than one class), `arglists`, `argtypes`, `doc` and the doc fragments.")
                  :returns (merge info-returns fragments-doc eldoc-view-returns)}
                 "cider/eldoc"
-                {:doc "Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor."
+                {:doc "Deprecated: use `cider/info` with `view` set to `eldoc` instead, which also tells static members, fields and constructors apart, and has the argument types of a Java method. Return a map of eldoc information about the specified symbol, suitable for displaying function signatures and short documentation in the editor."
                  :optional info-params
                  :returns (merge eldoc-returns fragments-doc)}
                 "cider/eldoc-datomic-query"
-                {:doc "Return a map containing the inputs of the datomic query."
+                {:doc "Deprecated, with nothing to replace it. Return a map containing the inputs of the datomic query."
                  :requires {"sym" "The symbol to lookup"
                             "ns" "The current namespace"}
                  :returns {"status" "done"
