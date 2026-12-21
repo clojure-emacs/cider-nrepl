@@ -55,7 +55,9 @@
                                                :var-query {:private? 1}}))]
       (is (every? (comp map? second) ns-vars-with-meta))
       (is (= (:maybe-warn ns-vars-with-meta)
-             {:arglists "(quote ([e]))"}))))
+             {:arglists "(quote ([e]))"
+              :private "true"}))
+      (is (not (contains? (:+ ns-vars-with-meta) :private)))))
 
   (testing "ns-path op"
     (let [{:keys [^String path ^String url]} (session/message {:op "cider/ns-path"

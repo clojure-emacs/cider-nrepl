@@ -39,13 +39,20 @@
        (map (comp str :name meta))
        sort))
 
+(defn- var-meta
+  "The metadata of a var that a client gets, which says whether it's
+  `private?`."
+  [m private?]
+  (cond-> (um/relevant-meta m)
+    private? (assoc :private "true")))
+
 (defn ns-vars-with-meta-clj [ns & [var-query]]
   (->> {:ns-query {:exactly [ns]}}
        (merge var-query)
        util.coerce/var-query
        query/vars
        (map meta)
-       (map (juxt (comp str :name) um/relevant-meta))
+       (map (juxt (comp str :name) #(var-meta % (:private %))))
        (into (sorted-map))))
 
 (defn ns-list-cljs [env]
@@ -70,7 +77,7 @@
                      (partial cljs-analysis/public-vars env))]
     (->> (symbol ns)
          fetch-vars
-         (misc/update-vals (comp um/relevant-meta :meta))
+         (misc/update-vals #(var-meta (:meta %) (:private %)))
          (misc/update-keys name)
          (into (sorted-map)))))
 

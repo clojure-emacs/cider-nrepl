@@ -658,10 +658,10 @@ if applicable, and re-render the updated value."
                  :optional {"var-query" "The search query for vars. Only \"private?\" is supported for ClojureScript."}
                  :returns {"status" "done" "ns-vars" "The sorted list of public vars in a namespace."}}
                 "cider/ns-vars-with-meta"
-                {:doc "Returns a map of [var-name] to [var-metadata] for public vars in a namespace."
+                {:doc "Returns a map of [var-name] to [var-metadata] for public vars in a namespace, or for its private vars too when the `var-query` has `private?`."
                  :requires {"ns" "The namespace to use."}
                  :optional {"var-query" "The search query for vars. Only \"private?\" is supported for ClojureScript."}
-                 :returns {"status" "done" "ns-vars-with-meta" "The map of [var-name] to [var-metadata] for public vars in a namespace."}}
+                 :returns {"status" "done" "ns-vars-with-meta" "The map of [var-name] to [var-metadata] for the vars in a namespace. The metadata of a private var has `private` set to \"true\"."}}
                 "cider/ns-path"
                 {:doc "Returns the path to the file containing ns."
                  :requires {"ns" "The namespace to find."}

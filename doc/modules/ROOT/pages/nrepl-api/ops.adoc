@@ -949,7 +949,7 @@ Returns::
 
 === `ns-vars-with-meta`
 
-Deprecated: use ``cider/ns-vars-with-meta`` instead. Returns a map of [var-name] to [var-metadata] for public vars in a namespace.
+Deprecated: use ``cider/ns-vars-with-meta`` instead. Returns a map of [var-name] to [var-metadata] for public vars in a namespace, or for its private vars too when the ``var-query`` has ``private?``.
 
 Required parameters::
 * `:ns` The namespace to use.
@@ -960,7 +960,7 @@ Optional parameters::
 
 
 Returns::
-* `:ns-vars-with-meta` The map of [var-name] to [var-metadata] for public vars in a namespace.
+* `:ns-vars-with-meta` The map of [var-name] to [var-metadata] for the vars in a namespace. The metadata of a private var has ``private`` set to "true".
 * `:status` done
 
 
@@ -2716,7 +2716,7 @@ Returns::
 
 === `cider/ns-vars-with-meta`
 
-Returns a map of [var-name] to [var-metadata] for public vars in a namespace.
+Returns a map of [var-name] to [var-metadata] for public vars in a namespace, or for its private vars too when the ``var-query`` has ``private?``.
 
 Required parameters::
 * `:ns` The namespace to use.
@@ -2727,7 +2727,7 @@ Optional parameters::
 
 
 Returns::
-* `:ns-vars-with-meta` The map of [var-name] to [var-metadata] for public vars in a namespace.
+* `:ns-vars-with-meta` The map of [var-name] to [var-metadata] for the vars in a namespace. The metadata of a private var has ``private`` set to "true".
 * `:status` done
 
 
