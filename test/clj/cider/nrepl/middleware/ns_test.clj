@@ -45,7 +45,13 @@
     (is (= (set var-list)
            #{'(var cider.test-ns.first-test-ns/same-name-testing-function)
              '(var cider.test-ns.second-test-ns/same-name-testing-function)
-             '(var cider.test-ns.third-test-ns/same-name-testing-function)}))))
+             '(var cider.test-ns.third-test-ns/same-name-testing-function)}))
+    (is (= ["cider.test-ns.first-test-ns/same-name-testing-function"
+            "cider.test-ns.second-test-ns/same-name-testing-function"
+            "cider.test-ns.third-test-ns/same-name-testing-function"]
+           (:vars response)))
+    (is (empty? (:vars (session/message {:op "cider/ns-list-vars-by-name"
+                                         :name "no-var-has-this-name"}))))))
 
 (deftest ns-vars-integration-test
   (let [ns-vars (:ns-vars (session/message {:op "cider/ns-vars"

@@ -131,7 +131,9 @@
   {:ns-list (ns-list msg)})
 
 (defn ns-list-vars-by-name-reply [{:keys [name]}]
-  {:var-list (pr-str (ns-list-vars-by-name (symbol name)))})
+  (let [vars (ns-list-vars-by-name (symbol name))]
+    {:vars (sort (map #(subs (str %) 2) vars))
+     :var-list (pr-str vars)}))
 
 (defn ns-vars-reply
   [msg]

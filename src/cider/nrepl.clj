@@ -651,7 +651,9 @@ if applicable, and re-render the updated value."
                 "cider/ns-list-vars-by-name"
                 {:doc "Return a list of vars named `name` amongst all namespaces."
                  :requires {"name" "The name to use."}
-                 :returns {"status" "done" "var-list" "The list obtained."}}
+                 :returns {"status" "done"
+                           "vars" "The names of the vars, each qualified with its namespace, as a sorted list."
+                           "var-list" "The vars as a single string, the way Clojure prints a list of them. An older form of `vars`."}}
                 "cider/ns-vars"
                 {:doc "Returns a sorted list of public vars in a namespace."
                  :requires {"ns" "The namespace to browse."}

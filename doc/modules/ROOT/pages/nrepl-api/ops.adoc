@@ -891,7 +891,8 @@ Optional parameters::
 
 Returns::
 * `:status` done
-* `:var-list` The list obtained.
+* `:var-list` The vars as a single string, the way Clojure prints a list of them. An older form of ``vars``.
+* `:vars` The names of the vars, each qualified with its namespace, as a sorted list.
 
 
 
@@ -2658,7 +2659,8 @@ Optional parameters::
 
 Returns::
 * `:status` done
-* `:var-list` The list obtained.
+* `:var-list` The vars as a single string, the way Clojure prints a list of them. An older form of ``vars``.
+* `:vars` The names of the vars, each qualified with its namespace, as a sorted list.
 
 
 
