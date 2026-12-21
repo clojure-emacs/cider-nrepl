@@ -6,6 +6,7 @@
 
 ## master (unreleased)
 
+- [#1108](https://github.com/clojure-emacs/cider-nrepl/pull/1108): Mark the private vars in the reply of `cider/ns-vars-with-meta` with `private` in their metadata, so a client that asks for them along with the public ones can tell them apart.
 - [#1107](https://github.com/clojure-emacs/cider-nrepl/pull/1107): Deprecate `cider/eldoc`, in favour of `cider/info` with its `view` set to `"eldoc"`, and `cider/eldoc-datomic-query`, which nothing replaces.
 
 ## 0.66.0-alpha2 (2026-12-16)

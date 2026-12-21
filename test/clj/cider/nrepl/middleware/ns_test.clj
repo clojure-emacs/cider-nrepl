@@ -99,7 +99,9 @@
                                                :var-query {:private? 1}}))]
       (is (every? (comp map? second) ns-vars-with-meta))
       (is (= (:is-annotation? ns-vars-with-meta)
-             {:arglists "([c])"})))))
+             {:arglists "([c])"
+              :private "true"}))
+      (is (not (contains? (:+ ns-vars-with-meta) :private))))))
 
 (deftest ns-path-integration-test
   (let [{ns-path :path
