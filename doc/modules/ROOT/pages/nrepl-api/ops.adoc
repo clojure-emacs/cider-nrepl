@@ -846,7 +846,7 @@ Returns::
 
 === `ns-aliases`
 
-Deprecated: use ``cider/ns-aliases`` instead. Returns a map of [ns-alias] to [ns-name] in a namespace.
+Deprecated: use ``cider/ns-aliases`` instead. Deprecated, with nothing to replace it. Returns a map of [ns-alias] to [ns-name] in a namespace.
 
 Required parameters::
 * `:ns` The namespace to use.
@@ -2615,7 +2615,7 @@ Returns::
 
 === `cider/ns-aliases`
 
-Returns a map of [ns-alias] to [ns-name] in a namespace.
+Deprecated, with nothing to replace it. Returns a map of [ns-alias] to [ns-name] in a namespace.
 
 Required parameters::
 * `:ns` The namespace to use.
