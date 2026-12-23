@@ -6,6 +6,7 @@
 
 ## master (unreleased)
 
+- [#1109](https://github.com/clojure-emacs/cider-nrepl/pull/1109): Bump `orchard` to [0.53.1](https://github.com/clojure-emacs/orchard/blob/v0.53.1/CHANGELOG.md), which leaves the overloads other classes can't use out of what `cider/info` says of a Java member, and has the `eldoc` view skip the `arglists` of a var that aren't lists of arguments, where it threw.
 - [#1109](https://github.com/clojure-emacs/cider-nrepl/pull/1109): Deprecate `cider/complete-doc`, in favour of `cider/info`, which has the documentation of a symbol in `doc`.
 
 ## 0.66.0-alpha3 (2026-12-22)
