@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+## 0.66.0-alpha4 (2026-12-23)
+
 - [#1110](https://github.com/clojure-emacs/cider-nrepl/pull/1110): Deprecate `cider/ns-aliases`, which no editor calls anymore.
 - [#1110](https://github.com/clojure-emacs/cider-nrepl/pull/1110): Have `cider/info` take `keys`, the names of the keys to return of its reply, so a client that wants only where a symbol is defined doesn't get, say, all the members of a class along with it.
 - [#1109](https://github.com/clojure-emacs/cider-nrepl/pull/1109): Bump `orchard` to [0.53.1](https://github.com/clojure-emacs/orchard/blob/v0.53.1/CHANGELOG.md), which leaves the overloads other classes can't use out of what `cider/info` says of a Java member, and has the `eldoc` view skip the `arglists` of a var that aren't lists of arguments, where it threw.
