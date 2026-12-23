@@ -29,11 +29,11 @@
 
 (defn format-nested
   "Apply response formatting to nested `:candidates` info for Java members."
-  [info]
+  [info & [ks]]
   (if-let [candidates (:candidates info)]
     (assoc info :candidates
            (zipmap (keys candidates)
-                   (->> (vals candidates) (map format-response))))
+                   (->> (vals candidates) (map #(format-response % ks)))))
     info))
 
 (defn blacklist
@@ -42,8 +42,18 @@
   (let [blacklisted #{:arglists :forms}]
     (apply dissoc info blacklisted)))
 
+(defn- select-info
+  "What `info` has of the keys named in `ks`, or all of it without any. The
+  candidates of a Java member that more than one class has stay."
+  [info ks]
+  (if (seq ks)
+    (select-keys info (cons :candidates (map keyword (if (string? ks) [ks] ks))))
+    info))
+
 (defn format-response
-  [info]
+  "Make `info` into what the op replies with: all of it, or only what's named
+  in `ks`, the keys the reply goes by."
+  [info & [ks]]
   (letfn [(forms-join [forms]
             (->> (map pr-str forms)
                  (str/join \newline)))]
@@ -60,8 +70,9 @@
                  (when-let [path (:javadoc info)]
                    (info/javadoc-info path)))
           dissoc-nil-keys
-          format-nested
+          (format-nested ks)
           blacklist
+          (select-info ks)
           util/transform-value))))
 
 (defn- extract-class-from-compliment
@@ -167,10 +178,10 @@
       (with-doc-fragments (eldoc/signature info) info))))
 
 (defn info-reply
-  [{:keys [view] :as msg}]
+  [{:keys [view] ks :keys :as msg}]
   (or (if (= "eldoc" view)
-        (eldoc-view msg (info msg))
-        (format-response (info msg)))
+        (some-> (eldoc-view msg (info msg)) (select-info ks))
+        (format-response (info msg) ks))
       {:status :no-info}))
 
 (defn eldoc-reply

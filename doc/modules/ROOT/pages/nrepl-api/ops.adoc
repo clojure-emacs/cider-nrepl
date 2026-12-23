@@ -373,6 +373,7 @@ Optional parameters::
 with the difference that the symbol at point should be entirely replaced by "\__prefix__".
 For Java interop queries, it helps inferring the precise type of the object the ``:sym`` or ``:member`` refers to,
 making the results more accurate (and less numerous).
+* `:keys` The keys to return of the reply, as a list of their names, when not all of it is needed: ``["file" "line"]`` for where the symbol is defined. The ``candidates`` of a Java member that more than one class has are kept, each with those keys.
 * `:member` A Java class member.
 * `:ns` The current namespace
 * `:sym` The symbol to lookup
@@ -1834,6 +1835,7 @@ Optional parameters::
 with the difference that the symbol at point should be entirely replaced by "\__prefix__".
 For Java interop queries, it helps inferring the precise type of the object the ``:sym`` or ``:member`` refers to,
 making the results more accurate (and less numerous).
+* `:keys` The keys to return of the reply, as a list of their names, when not all of it is needed: ``["file" "line"]`` for where the symbol is defined. The ``candidates`` of a Java member that more than one class has are kept, each with those keys.
 * `:member` A Java class member.
 * `:ns` The current namespace
 * `:sym` The symbol to lookup
