@@ -217,7 +217,7 @@ Depending on the type of the return value of the evaluation this middleware may 
                            "extra-metadata" "List of extra-metadata fields. Possible values: arglists, doc, private, deprecated."}
                 :returns {"completions" "A list of possible completions"}}
                "cider/complete-doc"
-               {:doc "Retrieve documentation suitable for display in completion popup"
+               {:doc "Deprecated: use `cider/info` instead, which has the documentation in `doc`, or ask `cider/complete` for it with `doc` in `extra-metadata`. Retrieve documentation suitable for display in completion popup"
                 :requires {"ns" "The symbol's namespace"
                            "sym" "The symbol to lookup"}
                 :returns {"completion-doc" "Symbol's documentation"}}
