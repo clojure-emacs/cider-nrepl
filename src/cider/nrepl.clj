@@ -344,6 +344,7 @@ If specified, the value will be concatenated to that of `orchard.meta/var-meta-a
                {"cider/info"
                 {:doc "Return a map of information about the specified symbol: all there is to know of it, or with a `view` what that view is of."
                  :optional (assoc info-params
+                                  "keys" "The keys to return of the reply, as a list of their names, when not all of it is needed: `[\"file\" \"line\"]` for where the symbol is defined. The `candidates` of a Java member that more than one class has are kept, each with those keys."
                                   "view" "What to return of the symbol's info instead of all of it. With \"eldoc\", what an editor shows while a call is typed: `name`, `kind`, `ns` or `class` (`classes` for a Java member of more than one class), `arglists`, `argtypes`, `doc` and the doc fragments.")
                  :returns (merge info-returns fragments-doc eldoc-view-returns)}
                 "cider/eldoc"

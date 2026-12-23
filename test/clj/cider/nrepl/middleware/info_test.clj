@@ -334,6 +334,37 @@
       (is+ {:status #{"no-info" "done"}}
            (session/message {:op "cider/info" :sym "no-such-thing" :ns "user" :view "eldoc"}))))
 
+  (testing "info op asked for some keys only"
+    (testing "var"
+      (let [reply (session/message {:op "cider/info" :sym "map" :ns "user" :keys ["ns" "name" "line"]})]
+        (is+ {:status #{"done"} :ns "clojure.core" :name "map" :line pos-int?} reply)
+        (is (= #{:ns :name :line} (set (keys (dissoc reply :id :session :status)))))))
+
+    (testing "keys the reply makes up, like the file url and the arglists string"
+      (is+ {:file #"core\.clj$" :arglists-str string? :doc matchers/absent}
+           (session/message {:op "cider/info" :sym "map" :ns "user" :keys ["file" "arglists-str"]})))
+
+    (testing "one key, given as a string"
+      (is (= #{:name} (-> (session/message {:op "cider/info" :sym "map" :ns "user" :keys "name"})
+                          (dissoc :id :session :status) keys set))))
+
+    (testing "class, without its members"
+      (is+ {:class "java.lang.String" :members matchers/absent :doc matchers/absent}
+           (session/message {:op "cider/info" :sym "String" :ns "user" :keys ["class" "file" "line"]})))
+
+    (testing "member of more than one class: the candidates stay, narrowed down too"
+      (let [reply (session/message {:op "cider/info" :sym ".length" :ns "user" :keys ["member" "class"]})]
+        (is (seq (:candidates reply)))
+        (is (every? #(= #{:member :class} (set (keys %))) (vals (:candidates reply))))))
+
+    (testing "the eldoc view"
+      (is (= #{:name :kind} (-> (session/message {:op "cider/info" :sym "+" :ns "user" :view "eldoc" :keys ["name" "kind"]})
+                                (dissoc :id :session :status) keys set))))
+
+    (testing "no-info for what isn't known, where no key would be there either way"
+      (is+ {:status #{"no-info" "done"}}
+           (session/message {:op "cider/info" :sym "no-such-thing" :ns "user" :keys ["name"]}))))
+
   (testing "eldoc op"
     (testing "clojure function"
       (is+ {:status #{"done"}
