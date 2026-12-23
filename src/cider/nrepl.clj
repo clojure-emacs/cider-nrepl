@@ -675,7 +675,7 @@ if applicable, and re-render the updated value."
                 {:doc "Loads all project namespaces."
                  :returns {"status" "done" "loaded-ns" "The list of ns that were loaded."}}
                 "cider/ns-aliases"
-                {:doc "Returns a map of [ns-alias] to [ns-name] in a namespace."
+                {:doc "Deprecated, with nothing to replace it. Returns a map of [ns-alias] to [ns-name] in a namespace."
                  :requires {"ns" "The namespace to use."}
                  :returns {"status" "done" "ns-aliases" "The map of [ns-alias] to [ns-name] in a namespace."}}})
              ;; These are newer and have no deprecated aliases, which would
