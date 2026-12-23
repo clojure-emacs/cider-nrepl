@@ -148,7 +148,7 @@ Returns::
 
 === `complete-doc`
 
-Deprecated: use ``cider/complete-doc`` instead. Retrieve documentation suitable for display in completion popup
+Deprecated: use ``cider/complete-doc`` instead. Deprecated: use ``cider/info`` instead, which has the documentation in ``doc``, or ask ``cider/complete`` for it with ``doc`` in ``extra-metadata``. Retrieve documentation suitable for display in completion popup
 
 Required parameters::
 * `:ns` The symbol's namespace
@@ -1612,7 +1612,7 @@ Returns::
 
 === `cider/complete-doc`
 
-Retrieve documentation suitable for display in completion popup
+Deprecated: use ``cider/info`` instead, which has the documentation in ``doc``, or ask ``cider/complete`` for it with ``doc`` in ``extra-metadata``. Retrieve documentation suitable for display in completion popup
 
 Required parameters::
 * `:ns` The symbol's namespace

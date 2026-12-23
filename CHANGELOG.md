@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1109](https://github.com/clojure-emacs/cider-nrepl/pull/1109): Deprecate `cider/complete-doc`, in favour of `cider/info`, which has the documentation of a symbol in `doc`.
+
 ## 0.66.0-alpha3 (2026-12-22)
 
 - [#1108](https://github.com/clojure-emacs/cider-nrepl/pull/1108): Mark the private vars in the reply of `cider/ns-vars-with-meta` with `private` in their metadata, so a client that asks for them along with the public ones can tell them apart.
