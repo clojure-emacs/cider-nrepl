@@ -12,7 +12,6 @@
    [compliment.utils :as compliment.utils]
    [orchard.info :as info]
    [orchard.java.classpath :as cp]
-   [orchard.misc :as misc]
    [orchard.namespace :as ns]
    [orchard.ns-form :as ns-form]
    [orchard.query :as query]
@@ -72,14 +71,13 @@
          sort)))
 
 (defn ns-vars-with-meta-cljs [env ns & [var-query]]
-  (let [fetch-vars (if (:private? var-query)
-                     (partial cljs-analysis/ns-interns-from-env env)
-                     (partial cljs-analysis/public-vars env))]
-    (->> (symbol ns)
-         fetch-vars
-         (misc/update-vals #(var-meta (:meta %) (:private %)))
-         (misc/update-keys name)
-         (into (sorted-map)))))
+  (->> ((if (:private? var-query)
+          cljs-analysis/ns-interns-from-env
+          cljs-analysis/public-vars)
+        env (symbol ns))
+       (into (sorted-map)
+             (map (fn [[k v]]
+                    [(name k) (var-meta (:meta v) (:private v))])))))
 
 (defn ns-list
   "The names of the loaded namespaces, but for those that match one of the
@@ -159,10 +157,9 @@
   {:loaded-ns (ns/load-project-namespaces)})
 
 (defn- ns-aliases-clj [ns]
-  (->> (symbol ns)
-       (clojure.core/ns-aliases)
-       (misc/update-vals ns-name)
-       (util/transform-value)))
+  (-> (clojure.core/ns-aliases (symbol ns))
+      (update-vals ns-name)
+      util/transform-value))
 
 (defn- ns-aliases-cljs [env ns]
   (->> (cljs-analysis/ns-aliases env ns)

@@ -12,7 +12,7 @@ features don't: *Java sources parsing*.
 
 == Clojure
 
-`cider-nrepl` targets Clojure 1.10+. As Clojure doesn't have the concept of supported releases
+`cider-nrepl` targets Clojure 1.11+. As Clojure doesn't have the concept of supported releases
 we have to get a bit creative to determine the minimum version to target.
 
 The minimum required Clojure version is currently derived using data
@@ -59,14 +59,14 @@ given compatibility tuple.
 | 1.9
 | 1.0.0
 
-| 0.59.0
+| 0.65.1
 | 8
 | 1.10
 | 1.0.0
 
-| current (0.60+)
+| current (0.66+)
 | 8
-| 1.10
+| 1.11
 | 1.0.0
 
 |===
