@@ -207,23 +207,22 @@
   (cond
     ;; Clojure Namespaces
     (instance? Namespace object)
-    {:aliases (misc/update-vals ns-name (ns-aliases object))
+    {:aliases (update-vals (ns-aliases object) ns-name)
      :interns (compute-var-metas-for-namespace object)}
 
     ;; ClojureScript Namespaces
     (associative? object)
     (let [{:keys [use-macros uses macros require-macros requires defs]} object
           post-process (fn [result]
-                         (misc/update-vals (fn [x]
-                                             (cond-> x
-                                               (inferrable-indent? x) indent/infer-style-indent
-                                               ;; For some reason, cljs (or piggieback) adds a :test key to the
-                                               ;; var metadata stored in the namespace.
-                                               true (dissoc :test)
-                                               true um/relevant-meta))
-                                           result))]
+                         (update-vals result
+                                      #(cond-> %
+                                         (inferrable-indent? %) indent/infer-style-indent
+                                         ;; For some reason, cljs (or piggieback) adds a :test key to the
+                                         ;; var metadata stored in the namespace.
+                                         true (dissoc :test)
+                                         true um/relevant-meta)))]
       {:aliases (merge require-macros requires)
-       :interns (merge (post-process (misc/update-vals cljs-meta-with-fn defs))
+       :interns (merge (post-process (update-vals defs cljs-meta-with-fn))
                        (post-process (uses-metadata uses))
                        (post-process (use-macros-metadata use-macros))
                        (post-process macros))})

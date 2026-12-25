@@ -1,6 +1,6 @@
 (ns cider.nrepl.middleware.ns-test
   (:require
-   [cider.nrepl.middleware.ns :refer [ns-vars-clj ns-list-vars-by-name] :as cider-ns]
+   [cider.nrepl.middleware.ns :refer [ns-list-vars-by-name] :as cider-ns]
    [cider.nrepl.test-session :as session]
    [cider.test-ns first-test-ns second-test-ns third-test-ns resolve-missing-ns]
    [clojure.set :as set]
@@ -8,7 +8,7 @@
 
 (deftest toogle-ns-vars-test
   (let [ns "clojure.core"]
-    (is (= (count (ns-publics (symbol ns))) (count (ns-vars-clj ns))))))
+    (is (= (count (ns-publics (symbol ns))) (count (cider-ns/ns-vars-clj ns))))))
 
 ;; integration tests
 
@@ -173,7 +173,7 @@
         (is (:pp-stacktrace response)))))
 
   (testing "ns-list-vars-by-name op error handling"
-    (with-redefs [cider-ns/ns-list-vars-by-name (fn [& _] (throw (Exception. "ns-list-vars-by-name error")))]
+    (with-redefs [ns-list-vars-by-name (fn [& _] (throw (Exception. "ns-list-vars-by-name error")))]
       (let [response (session/message {:op "cider/ns-list-vars-by-name"
                                        :name "testing-function"})]
         (is (-> response ^String (:err) (.startsWith "java.lang.Exception: ns-list-vars-by-name error")))
