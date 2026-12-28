@@ -6,6 +6,8 @@
 
 ## master (unreleased)
 
+- [#1112](https://github.com/clojure-emacs/cider-nrepl/pull/1112): Test: trim surplus information from passing assertion results.
+
 ## 0.66.0-alpha4 (2026-12-23)
 
 - [#1110](https://github.com/clojure-emacs/cider-nrepl/pull/1110): Deprecate `cider/ns-aliases`, which no editor calls anymore.
