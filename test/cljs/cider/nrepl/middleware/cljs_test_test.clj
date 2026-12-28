@@ -34,7 +34,9 @@
       (is (= "fail" (:type (first (:failing-test ns-results)))))
       (is (= "error" (:type (first (:erroring-test ns-results))))))
     (testing "testing context is captured"
-      (is (= "a passing assertion" (:context (first (:passing-test ns-results))))))))
+      (is (= "a failing assertion" (:context (first (:failing-test ns-results))))))
+    (testing "passing assertions carry nothing a client has no use for"
+      (is (= [{:type "pass" :index 0}] (:passing-test ns-results))))))
 
 (deftest cljs-one-test-op-test
   (require-sample!)

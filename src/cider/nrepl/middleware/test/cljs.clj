@@ -93,17 +93,20 @@
   path produces: `{:summary {...} :results {ns {var [assertion-maps]}}}`. When
   `vars` is non-nil, keep only assertions for those vars and recompute the
   summary so it matches what's reported; otherwise use the runtime's own summary,
-  which also counts vars/namespaces that produced no assertions."
+  which also counts vars/namespaces that produced no assertions. Passing
+  assertions only keep their `:type` and `:index`, like in the Clojure path."
   [{captured :results, summary :summary} vars]
   (let [keep? (fn [{:keys [ns var]}]
                 (or (nil? vars)
                     (contains? vars (symbol (str ns "/" var)))))
         kept (filterv keep? captured)
-        nested (reduce (fn [acc {:keys [ns var] :as m}]
+        nested (reduce (fn [acc {:keys [ns var type] :as m}]
                          (let [ns (symbol ns), var (symbol var)
                                idx (count (get-in acc [ns var]))]
                            (update-in acc [ns var] (fnil conj [])
-                                      (assoc m :ns ns :var var :index idx))))
+                                      (if (= :pass type)
+                                        {:type type, :index idx}
+                                        (assoc m :ns ns :var var :index idx)))))
                        {}
                        kept)
         by-type (frequencies (map :type kept))]

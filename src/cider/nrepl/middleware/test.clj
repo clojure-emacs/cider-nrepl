@@ -79,10 +79,23 @@
 (defn- non-passing [results]
   (filterv (comp #{:fail :error} :type) results))
 
+(defn- trim-passing
+  "Leave only the `:type`, `:index` and `:elapsed-time` of the passing
+  assertions of `report`. There can be many thousands of those in a big run,
+  and clients have no use for the rest, which makes them slow to parse it."
+  [report]
+  (let [trim #(if (= :pass (:type %))
+                (select-keys % [:type :index :elapsed-time])
+                %)]
+    (update report :results (fn [results]
+                              (misc/update-vals
+                               #(misc/update-vals (partial mapv trim) %)
+                               results)))))
+
 (defn- event-responder
   "Return an `orchard.test` `:on-event` function that streams the events to
   `msg`'s client. Passing assertions are left out: the counts are in the
-  summary and the final report carries every result."
+  summary and the final report has an entry for every assertion."
   [msg]
   (fn [event]
     (respond-to msg {:test-event
@@ -101,7 +114,7 @@
   [msg run-fn]
   (binding [orchard.test/*test-error-handler* *test-error-handler*]
     (try
-      (stringify-messages (run-fn (run-opts msg)))
+      (-> (run-fn (run-opts msg)) trim-passing stringify-messages)
       ;; What doesn't end in a newline would wait here.
       (finally
         (flush)

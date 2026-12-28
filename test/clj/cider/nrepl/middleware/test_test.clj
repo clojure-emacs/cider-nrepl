@@ -165,8 +165,7 @@
 
   (testing "only test not marked as integration is run when test-ns is used"
     (is+ {:cider.nrepl.middleware.test-filter-tests {:a-puff-of-smoke-test some?
-                                                     :yet-an-other-test some?
-                                                     :test-with-map-as-message some?}}
+                                                     :yet-an-other-test some?}}
          (:results (session/message {:op      "test"
                                      :ns      "cider.nrepl.middleware.test-filter-tests"
                                      :exclude ["integration"]}))))
@@ -214,8 +213,7 @@
 
   (testing "only test not marked as integration is run when test-ns is used"
     (is+ {:cider.nrepl.middleware.test-filter-tests {:a-puff-of-smoke-test some?
-                                                     :yet-an-other-test some?
-                                                     :test-with-map-as-message some?}}
+                                                     :yet-an-other-test some?}}
          (:results (session/message {:op "cider/test-var-query"
                                      :var-query {:ns-query {:exactly ["cider.nrepl.middleware.test-filter-tests"]}
                                                  :exclude-meta-key ["integration"]}}))))
@@ -356,13 +354,32 @@
         (remove-ns 'cider.nrepl.middleware.scoped-fixture-tests)))))
 
 (deftest run-test-with-map-as-documentation-message
-  (testing "documentation message map is returned as string"
-    (is+ {:results
-          {:cider.nrepl.middleware.test-filter-tests
-           {:test-with-map-as-message [{:message "{:key \"val\"}"}]}}}
-         (session/message {:op "cider/test"
-                           :ns "cider.nrepl.middleware.test-filter-tests"
-                           :tests ["test-with-map-as-message"]}))))
+  (try
+    ;; Defined here, as it would fail the suite in a file of its own.
+    (eval '(do (ns cider.nrepl.middleware.map-message-test
+                 (:require [clojure.test :refer [deftest is]]))
+               (deftest failing-with-map-as-message
+                 (is false {:key "val"}))))
+    (testing "documentation message map is returned as string"
+      (is+ {:results
+            {:cider.nrepl.middleware.map-message-test
+             {:failing-with-map-as-message [{:type "fail"
+                                             :message "{:key \"val\"}"}]}}}
+           (session/message {:op "cider/test"
+                             :ns "cider.nrepl.middleware.map-message-test"})))
+    (finally
+      (remove-ns 'cider.nrepl.middleware.map-message-test))))
+
+(deftest passing-assertions-are-trimmed-test
+  (testing "passing assertions carry nothing a client has no use for"
+    (let [results (-> (session/message {:op "cider/test"
+                                        :ns "cider.nrepl.middleware.test-filter-tests"
+                                        :tests ["a-puff-of-smoke-test"]})
+                      (get-in [:results :cider.nrepl.middleware.test-filter-tests
+                               :a-puff-of-smoke-test]))]
+      (is (= 1 (count results)))
+      (is+ {:type "pass" :index 0 :elapsed-time {:ms int?}} (first results))
+      (is (= #{:type :index :elapsed-time} (set (keys (first results))))))))
 
 (deftest elapsed-time-test
   (require 'failing-test-ns)

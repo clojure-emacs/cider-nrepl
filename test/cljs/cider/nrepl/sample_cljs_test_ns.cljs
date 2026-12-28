@@ -9,7 +9,8 @@
     (is (= 1 1))))
 
 (deftest failing-test
-  (is (= 1 2)))
+  (testing "a failing assertion"
+    (is (= 1 2))))
 
 (deftest erroring-test
   (is (= :never (throw (js/Error. "boom")))))
